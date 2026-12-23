@@ -1184,6 +1184,7 @@ export default function App() {
               onDeleteComment={handleDeleteComment}
               onViewProfile={handleViewProfile}
               notificationTarget={notificationTarget}
+              onNavigateTab={setActiveTab}
             />
           )}
 

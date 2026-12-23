@@ -142,9 +142,16 @@ export default function RightSidebar({
             ))}
           </div>
         ) : (
-          <div className="text-center py-6 border border-dashed border-slate-200 rounded-xl">
-            <XCircle size={20} className="mx-auto text-slate-300 mb-2" />
-            <p className="text-xs text-slate-400 font-medium">No new suggestions right now.</p>
+          <div className="text-center py-5 px-3 bg-slate-50 rounded-xl space-y-2.5">
+            <XCircle size={20} className="mx-auto text-slate-300" />
+            <p className="text-xs text-slate-500 font-medium">You&apos;re all caught up on suggestions.</p>
+            <button
+              type="button"
+              onClick={() => setActiveTab?.('network')}
+              className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+            >
+              Explore My Network
+            </button>
           </div>
         )}
       </div>

@@ -82,7 +82,8 @@ export default function FeedView({
   onEditComment,
   onDeleteComment,
   onViewProfile,
-  notificationTarget
+  notificationTarget,
+  onNavigateTab
 }) {
   const fileInputRef = useRef(null);
   const attachmentInputRef = useRef(null);
@@ -743,8 +744,38 @@ export default function FeedView({
             );
           })
         ) : (
-          <div className="text-center py-12 bg-white border border-slate-200 rounded-3xl">
-            <p className="text-xs text-slate-400 font-medium">No posts matched your query. Share something!</p>
+          <div className="bg-white rounded-2xl p-8 text-center shadow-[0_1px_4px_rgba(15,23,42,0.04)] space-y-4">
+            <div className="space-y-1">
+              <h3 className="font-display font-bold text-slate-900 text-base">
+                {activeFilter === 'All' ? 'Welcome to ConnectSphere!' : `No ${activeFilter.toLowerCase()} posts yet`}
+              </h3>
+              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                {activeFilter === 'All'
+                  ? 'Start the conversation by sharing a campus update above, or jump into a popular room below.'
+                  : 'Try switching back to All posts or explore campus rooms to get started.'}
+              </p>
+            </div>
+            <div className="flex items-center justify-center gap-2 flex-wrap">
+              {activeFilter !== 'All' && (
+                <button
+                  type="button"
+                  onClick={() => setActiveFilter('All')}
+                  className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors cursor-pointer"
+                >
+                  Show All Posts
+                </button>
+              )}
+              {['#Placements', '#General', '#CSE-Notes'].map((roomTag) => (
+                <button
+                  key={roomTag}
+                  type="button"
+                  onClick={() => onNavigateTab?.('rooms')}
+                  className="px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-50/70 text-indigo-700 hover:bg-indigo-100 transition-colors cursor-pointer"
+                >
+                  {roomTag}
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </div>
