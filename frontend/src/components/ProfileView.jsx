@@ -27,6 +27,10 @@ import {
   Trash2,
   X,
   Pencil,
+  GraduationCap,
+  Eye,
+  EyeOff,
+  ExternalLink,
 } from "lucide-react";
 
 const BANNER_GRADIENTS = [
@@ -248,6 +252,8 @@ export default function ProfileView({
   const selectedBannerGradient =
     BANNER_GRADIENTS.find((gradient) => gradient.id === bannerGradient) ||
     BANNER_GRADIENTS[0];
+  const [showCgpa, setShowCgpa] = useState(false);
+
   return (
     <div
       className="flex-1 p-4 sm:p-6 space-y-6 max-w-4xl mx-auto font-sans relative"
@@ -791,6 +797,76 @@ export default function ProfileView({
                     </div>
                   </section>
                 )}
+              </div>
+            </div>
+
+            {/* Placement & Academic Snapshot */}
+            <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-display font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                  <GraduationCap size={14} className="text-indigo-600" />
+                  Placement & Academic Snapshot
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab?.("resources")}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                >
+                  <FileText size={12} />
+                  <span>{isOwnProfile ? "Upload / View Resume" : "View Resume"}</span>
+                  <ExternalLink size={11} />
+                </button>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div className="rounded-2xl bg-slate-50 p-3.5 space-y-1.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Academic Info
+                  </p>
+                  <p className="text-xs font-semibold text-slate-900">
+                    {currentUser.department || "Department not set"}
+                  </p>
+                  {(isOwnProfile || currentUser?.role === "admin") && (
+                    <p className="text-[11px] text-slate-600 font-mono">
+                      Reg. No.: {currentUser.registrationNumber || "—"}
+                    </p>
+                  )}
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-[11px] text-slate-500">
+                      CGPA:{" "}
+                      <strong className="text-slate-800 font-mono">
+                        {showCgpa ? currentUser.cgpa || "Not added" : "Hidden"}
+                      </strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowCgpa((prev) => !prev)}
+                      className="inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                    >
+                      {showCgpa ? <EyeOff size={11} /> : <Eye size={11} />}
+                      <span>{showCgpa ? "Hide" : "Show"}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl bg-slate-50 p-3.5 space-y-2">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Skills & Tech Stack
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(Array.isArray(currentUser.skills) && currentUser.skills.length > 0
+                      ? currentUser.skills
+                      : ["React", "Node.js", "DSA", "DBMS"]
+                    ).map((skill) => (
+                      <span
+                        key={skill}
+                        className="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
