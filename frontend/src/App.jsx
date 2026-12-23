@@ -1293,7 +1293,7 @@ export default function App() {
           )}
           </main>
 
-          <div className="hidden md:block md:w-[20%] bg-slate-50 shrink-0">
+          <div className="hidden md:block md:w-[25%] bg-slate-50 shrink-0">
             <RightSidebar
               currentUser={currentUser}
               users={users}
