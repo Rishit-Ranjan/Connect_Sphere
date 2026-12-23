@@ -317,18 +317,21 @@ export default function FeedView({
   const getPostTags = (post) => {
     const content = `${post.text || ''} ${post.fileName || ''}`.toLowerCase();
     const tags = [];
-    if (post.author?.role === 'admin') tags.push({ label: 'ANNOUNCEMENT', tone: 'indigo' });
+    if (post.author?.role === 'admin') tags.push({ label: 'ANNOUNCEMENT', tone: 'amber' });
     if (/\b(placement|drive|recruit|recruitment|internship|job|ctc|resume|interview|hire|hiring|package|offer)\b/.test(content)) {
-      tags.push({ label: 'PLACEMENT', tone: 'amber' });
+      tags.push({ label: 'PLACEMENT', tone: 'emerald' });
     }
     if (post.fileName) {
       const ext = post.fileName.split('.').pop()?.toUpperCase();
-      tags.push({ label: ext === 'PDF' ? 'PDF' : 'FILE', tone: 'emerald' });
+      tags.push({ label: ext === 'PDF' ? 'PDF' : 'FILE', tone: 'blue' });
     } else if (/\b(notes?|exam|study|midterm|assignment|lecture|syllabus|slides|unit|handwritten|lab)\b/.test(content)) {
       tags.push({ label: 'COURSE MATERIAL', tone: 'blue' });
     }
     if (/\b(deadline|closes|last date|due)\b/.test(content)) {
       tags.push({ label: 'DEADLINE', tone: 'rose' });
+    }
+    if (tags.length === 0) {
+      tags.push({ label: 'SOCIAL', tone: 'purple' });
     }
     return tags;
   };
@@ -513,10 +516,10 @@ export default function FeedView({
             const isCourseMaterial = postTags.some((t) => t.label === 'COURSE MATERIAL');
             const isBookmarked = bookmarkedIds.includes(post.id);
             const toneMap = {
-              indigo: 'bg-indigo-50 text-indigo-700',
+              purple: 'bg-purple-50 text-purple-700',
               amber: 'bg-amber-50 text-amber-800',
               emerald: 'bg-emerald-50 text-emerald-800',
-              blue: 'bg-blue-50 text-blue-800',
+              blue: 'bg-blue-50 text-blue-700',
               rose: 'bg-rose-50 text-rose-800'
             };
 
@@ -525,7 +528,7 @@ export default function FeedView({
                 id={`feed-post-${post.id}`}
                 key={post.id}
                 className={`bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(15,23,42,0.04)] space-y-3.5 ${
-                  isOfficialPlacement ? 'border-l-4 border-l-indigo-600' : ''
+                  isOfficialPlacement ? 'border-l-4 border-l-emerald-600' : ''
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -569,7 +572,11 @@ export default function FeedView({
                       {new Date(post.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                     {post.author.role === 'admin' && (
-                      <span className="text-[10px] font-bold tracking-wide bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full border border-indigo-100">
+                      <span className={`text-[10px] font-bold tracking-wide px-2.5 py-1 rounded-full border ${
+                        isOfficialPlacement
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          : 'bg-amber-50 text-amber-800 border-amber-200'
+                      }`}>
                         {isOfficialPlacement ? 'OFFICIAL PLACEMENT' : 'ADMIN BROADCAST'}
                       </span>
                     )}
