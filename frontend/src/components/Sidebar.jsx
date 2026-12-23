@@ -17,8 +17,8 @@ export default function Sidebar({
   const cards = [
     {
       id: 'notices',
-      label: 'Notices & Schedules',
-      description: 'Campus bulletins, exam tables & timetables',
+      label: 'Notices & Placements',
+      description: 'Campus bulletins, placement drives & exam timetables',
       icon: Bell,
       badge: noticeCount
     },
@@ -117,7 +117,7 @@ export default function Sidebar({
       <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
         <div className="flex items-center justify-between mb-3">
           <h3 className="font-display font-bold text-slate-900 text-sm tracking-tight">
-            Upcoming Notices & Schedules
+            Upcoming Notices & Placements
           </h3>
         </div>
 
