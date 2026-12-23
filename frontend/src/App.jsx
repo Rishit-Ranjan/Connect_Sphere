@@ -11,7 +11,7 @@ import FeedView from './components/FeedView';
 import NoticesView from './components/NoticesView';
 import ResourcesView from './components/ResourcesView';
 import RoomsView from './components/RoomsView';
-import MessagesDrawer from './components/MessagesDrawer';
+import MessagesView from './components/MessagesView';
 import AdminDashboard from './components/AdminDashboard';
 import LoginView from './components/LoginView';
 import ProfileView from './components/ProfileView';
@@ -35,8 +35,6 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('feed');
   const [viewedProfileUser, setViewedProfileUser] = useState(null);
   const [selectedRecipient, setSelectedRecipient] = useState(null);
-  const [isMessagesOpen, setIsMessagesOpen] = useState(false);
-  const messagesReturnFocusRef = useRef(null);
   const [selectedRoomId, setSelectedRoomId] = useState('');
   // Private rooms the user has unlocked with a password (persisted per browser).
   const [unlockedRoomIds, setUnlockedRoomIds] = useState(() => {
@@ -97,7 +95,6 @@ export default function App() {
 
   const handleLogout = () => {
     logout();
-    setIsMessagesOpen(false);
     setSelectedRecipient(null);
     setSelectedRoomId('');
     setViewedProfileUser(null);
@@ -811,13 +808,11 @@ export default function App() {
 
   const handleStartDirectMessage = (recipient) => {
     setSelectedRecipient(recipient);
-    messagesReturnFocusRef.current = document.activeElement;
-    setIsMessagesOpen(true);
+    setActiveTab('messages');
   };
 
   const handleOpenMessages = () => {
-    messagesReturnFocusRef.current = document.activeElement;
-    setIsMessagesOpen(true);
+    setActiveTab('messages');
   };
 
   const handleRemoveUser = async (userId) => {
@@ -863,7 +858,6 @@ export default function App() {
     }
 
     logout();
-    setIsMessagesOpen(false);
     setSelectedRecipient(null);
     setSelectedRoomId('');
     setViewedProfileUser(null);
@@ -1172,7 +1166,7 @@ export default function App() {
             setActiveTab={setActiveTab}
             noticeCount={noticeCount}
             notices={notices}
-            messagesOpen={isMessagesOpen}
+            messagesOpen={activeTab === 'messages'}
             onOpenMessages={handleOpenMessages}
           />
 
@@ -1251,6 +1245,17 @@ export default function App() {
             />
           )}
 
+          {activeTab === 'messages' && (
+            <MessagesView
+              currentUser={currentUser}
+              users={users}
+              directMessages={directMessages}
+              onSendDirectMessage={handleSendDirectMessage}
+              selectedRecipient={selectedRecipient}
+              setSelectedRecipient={setSelectedRecipient}
+            />
+          )}
+
           {activeTab === 'admin' && isAdmin && (
             <AdminDashboard
               currentUser={currentUser}
@@ -1293,17 +1298,6 @@ export default function App() {
               setActiveTab={setActiveTab}
             />
           </div>
-          <MessagesDrawer
-            isOpen={isMessagesOpen}
-            onClose={() => setIsMessagesOpen(false)}
-            returnFocusRef={messagesReturnFocusRef}
-            currentUser={currentUser}
-            users={users}
-            directMessages={directMessages}
-            onSendDirectMessage={handleSendDirectMessage}
-            selectedRecipient={selectedRecipient}
-            setSelectedRecipient={setSelectedRecipient}
-          />
         </div>
       </div>
       <Chatbot />
