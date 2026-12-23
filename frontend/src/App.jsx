@@ -1298,6 +1298,7 @@ export default function App() {
               urgentNotices={urgentNotices}
               onStartDirectMessage={handleStartDirectMessage}
               setActiveTab={setActiveTab}
+              activeTab={activeTab}
             />
           </div>
         </div>

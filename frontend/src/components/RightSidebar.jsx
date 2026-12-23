@@ -13,7 +13,8 @@ export default function RightSidebar({
   onFollow,
   urgentNotices,
   onStartDirectMessage,
-  setActiveTab
+  setActiveTab,
+  activeTab
 }) {
   // Helper function to compare two user objects based on various unique identifiers
   const isSameUser = (userA, userB) => {
@@ -76,6 +77,7 @@ export default function RightSidebar({
       )}
 
       {/* Discover People */}
+      {activeTab !== 'network' && (
       <div className="bg-white rounded-2xl p-6 shadow-[0_1px_4px_rgba(15,23,42,0.04)]">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-display font-bold text-slate-500 text-xs uppercase tracking-wider">
@@ -155,6 +157,7 @@ export default function RightSidebar({
           </div>
         )}
       </div>
+      )}
 
       {/* Campus Placement Quick Links */}
       <div className="bg-white rounded-2xl p-6 shadow-[0_1px_4px_rgba(15,23,42,0.04)]">
