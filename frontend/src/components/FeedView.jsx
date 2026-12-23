@@ -12,7 +12,6 @@ import {
   Paperclip,
   Send,
   Trash2,
-  Search,
   FileText,
   X,
   Pencil
@@ -88,7 +87,6 @@ export default function FeedView({
   const fileInputRef = useRef(null);
   const attachmentInputRef = useRef(null);
 
-  const [searchText, setSearchText] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
   const [newPostText, setNewPostText] = useState('');
   const [selectedImage, setSelectedImage] = useState(null);
@@ -287,24 +285,23 @@ export default function FeedView({
     setEditPostText('');
   };
 
-  const filterOptions = ['All', 'Announcements', 'Student Posts', 'With Media'];
+  const filterOptions = ['All', 'Announcements', 'Placements', 'Study Notes'];
 
   const filteredPosts = posts.filter((post) => {
-    const matchesFilter =
-      activeFilter === 'All' ||
-      (activeFilter === 'Announcements' && post.author?.role === 'admin') ||
-      (activeFilter === 'Student Posts' && post.author?.role !== 'admin') ||
-      (activeFilter === 'With Media' && (!!post.imageUrl || !!post.fileName));
-
-    if (!matchesFilter) return false;
-
-    const searchLower = searchText.toLowerCase();
-    return (
-      post.text.toLowerCase().includes(searchLower) ||
-      post.author.name.toLowerCase().includes(searchLower) ||
-      post.author.handle.toLowerCase().includes(searchLower) ||
-      (post.fileName && post.fileName.toLowerCase().includes(searchLower))
-    );
+    const content = `${post.text || ''} ${post.fileName || ''}`.toLowerCase();
+    if (activeFilter === 'All') return true;
+    if (activeFilter === 'Announcements') return post.author?.role === 'admin';
+    if (activeFilter === 'Placements') {
+      return /\b(placement|drive|recruit|recruitment|internship|job|ctc|resume|interview|hire|hiring|package|offer|tcs|infosys|wipro|google|microsoft|amazon)\b/.test(content);
+    }
+    if (activeFilter === 'Study Notes') {
+      return (
+        !!post.imageUrl ||
+        !!post.fileName ||
+        /\b(notes?|exam|study|midterm|assignment|lecture|syllabus|slides|unit|pdf|resource|handwritten|lab|project)\b/.test(content)
+      );
+    }
+    return true;
   });
 
   return (
@@ -315,39 +312,24 @@ export default function FeedView({
           <p className="text-slate-500 text-xs mt-1">Share projects, thoughts, announcements, and campus updates.</p>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-center gap-2 flex-wrap">
-            {filterOptions.map((option) => {
-              const isSelected = activeFilter === option;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => setActiveFilter(option)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${
-                    isSelected
-                      ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                      : 'bg-white text-slate-700 border-slate-200/80 hover:border-slate-300 hover:bg-slate-50'
-                  }`}
-                >
-                  {option}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="relative sm:w-52">
-            <span className="absolute inset-y-0 left-3 flex items-center text-slate-400">
-              <Search size={13} />
-            </span>
-            <input
-              type="text"
-              placeholder="Search feed..."
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              className="w-full text-xs pl-8 pr-3 py-1.5 bg-white border border-slate-200/80 rounded-full focus:outline-none focus:border-indigo-400"
-            />
-          </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          {filterOptions.map((option) => {
+            const isSelected = activeFilter === option;
+            return (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setActiveFilter(option)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${
+                  isSelected
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                    : 'bg-white text-slate-700 border-slate-200/80 hover:border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                {option}
+              </button>
+            );
+          })}
         </div>
       </div>
 
