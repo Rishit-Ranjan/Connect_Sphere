@@ -8,6 +8,8 @@ import { getAuthToken } from '../utils/authToken';
 import {
   Heart,
   MessageCircle,
+  Share2,
+  Bookmark,
   Image as ImageIcon,
   Paperclip,
   Send,
@@ -93,6 +95,7 @@ export default function FeedView({
 
   const [activeFilter, setActiveFilter] = useState('All');
   const [dismissedBannerId, setDismissedBannerId] = useState(null);
+  const [bookmarkedIds, setBookmarkedIds] = useState([]);
   const [newPostText, setNewPostText] = useState('');
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
@@ -504,9 +507,27 @@ export default function FeedView({
           filteredPosts.map((post) => {
             const isCommentsExpanded = !!expandedComments[post.id];
             const hasLiked = !!post.likedByMe;
+            const postTags = getPostTags(post);
+            const isPlacement = postTags.some((t) => t.label === 'PLACEMENT');
+            const isOfficialPlacement = post.author?.role === 'admin' && isPlacement;
+            const isCourseMaterial = postTags.some((t) => t.label === 'COURSE MATERIAL');
+            const isBookmarked = bookmarkedIds.includes(post.id);
+            const toneMap = {
+              indigo: 'bg-indigo-50 text-indigo-700',
+              amber: 'bg-amber-50 text-amber-800',
+              emerald: 'bg-emerald-50 text-emerald-800',
+              blue: 'bg-blue-50 text-blue-800',
+              rose: 'bg-rose-50 text-rose-800'
+            };
 
             return (
-              <div id={`feed-post-${post.id}`} key={post.id} className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(15,23,42,0.04)] space-y-3.5">
+              <div
+                id={`feed-post-${post.id}`}
+                key={post.id}
+                className={`bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(15,23,42,0.04)] space-y-3.5 ${
+                  isOfficialPlacement ? 'border-l-4 border-l-indigo-600' : ''
+                }`}
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <button
@@ -523,23 +544,33 @@ export default function FeedView({
                       />
                     </button>
                     <div className="min-w-0">
-                      <button
-                        type="button"
-                        onClick={() => onViewProfile?.(post.author)}
-                        className="truncate text-left text-sm font-bold text-slate-900 hover:text-indigo-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded block"
-                      >
-                        {post.author.name}
-                      </button>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => onViewProfile?.(post.author)}
+                          className="truncate text-left text-sm font-bold text-slate-900 hover:text-indigo-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded"
+                        >
+                          {post.author.name}
+                        </button>
+                        {post.author?.department && (
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 truncate max-w-[140px]">
+                            {post.author.department}
+                          </span>
+                        )}
+                      </div>
                       <span className="text-xs text-slate-500 block mt-0.5 truncate">
-                        @{post.author.handle} • {new Date(post.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        @{post.author.handle}
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="text-[11px] text-slate-400 font-mono hidden sm:inline">
+                      {new Date(post.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
                     {post.author.role === 'admin' && (
                       <span className="text-[10px] font-bold tracking-wide bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full border border-indigo-100">
-                        ADMIN BROADCAST
+                        {isOfficialPlacement ? 'OFFICIAL PLACEMENT' : 'ADMIN BROADCAST'}
                       </span>
                     )}
 
@@ -573,43 +604,30 @@ export default function FeedView({
                   </p>
                 )}
 
-                {(() => {
-                  const postTags = getPostTags(post);
-                  const isPlacement = postTags.some((t) => t.label === 'PLACEMENT');
-                  const isCourseMaterial = postTags.some((t) => t.label === 'COURSE MATERIAL');
-                  const toneMap = {
-                    indigo: 'bg-indigo-50 text-indigo-700',
-                    amber: 'bg-amber-50 text-amber-800',
-                    emerald: 'bg-emerald-50 text-emerald-800',
-                    blue: 'bg-blue-50 text-blue-800',
-                    rose: 'bg-rose-50 text-rose-800'
-                  };
-                  if (postTags.length === 0) return null;
-                  return (
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        {postTags.map((tag) => (
-                          <span
-                            key={tag.label}
-                            className={`text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-full ${toneMap[tag.tone] || toneMap.indigo}`}
-                          >
-                            {tag.label}
-                          </span>
-                        ))}
-                      </div>
-                      {(isPlacement || isCourseMaterial) && (
-                        <button
-                          type="button"
-                          onClick={() => onNavigateTab?.(isPlacement ? 'notices' : 'resources')}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                {postTags.length > 0 && (
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {postTags.map((tag) => (
+                        <span
+                          key={tag.label}
+                          className={`text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-full ${toneMap[tag.tone] || toneMap.indigo}`}
                         >
-                          <span>{isPlacement ? 'View Details' : 'Open Library'}</span>
-                          <ArrowUpRight size={12} />
-                        </button>
-                      )}
+                          {tag.label}
+                        </span>
+                      ))}
                     </div>
-                  );
-                })()}
+                    {isCourseMaterial && !isOfficialPlacement && (
+                      <button
+                        type="button"
+                        onClick={() => onNavigateTab?.('resources')}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                      >
+                        <span>Open Library</span>
+                        <ArrowUpRight size={12} />
+                      </button>
+                    )}
+                  </div>
+                )}
 
                 {editingPostId === post.id ? (
                   <div className="space-y-2">
@@ -642,7 +660,7 @@ export default function FeedView({
                 )}
 
                 {post.imageUrl && (
-                  <div className="rounded-2xl overflow-hidden border border-slate-100 max-h-[350px]">
+                  <div className="rounded-2xl overflow-hidden bg-slate-100 aspect-video max-h-[380px]">
                     <PostImage imageUrl={post.imageUrl} />
                   </div>
                 )}
@@ -667,21 +685,60 @@ export default function FeedView({
                   </div>
                 )}
 
-                <div className="flex items-center gap-4 pt-3 border-t border-slate-100 text-slate-400">
+                {isOfficialPlacement && (
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => onNavigateTab?.('notices')}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+                    >
+                      <span>Apply / View Details</span>
+                      <ArrowUpRight size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setBookmarkedIds((prev) =>
+                          prev.includes(post.id) ? prev.filter((id) => id !== post.id) : [...prev, post.id]
+                        )
+                      }
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                        isBookmarked
+                          ? 'bg-amber-50 text-amber-800'
+                          : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      <Bookmark size={13} fill={isBookmarked ? 'currentColor' : 'none'} />
+                      <span>{isBookmarked ? 'Saved' : 'Bookmark'}</span>
+                    </button>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-5 pt-3 border-t border-slate-100 text-slate-500">
                   <button
                     onClick={() => onLikePost(post.id)}
-                    className={`flex items-center gap-1 text-[11px] font-bold cursor-pointer transition-colors ${hasLiked ? 'text-rose-600' : 'hover:text-rose-600'}`}
+                    className={`flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer transition-colors ${hasLiked ? 'text-rose-600' : 'hover:text-rose-600'}`}
                   >
-                    <Heart size={14} fill={hasLiked ? 'currentColor' : 'none'} className={hasLiked ? 'scale-110 animate-bounce' : ''} />
+                    <Heart size={14} fill={hasLiked ? 'currentColor' : 'none'} className={hasLiked ? 'scale-110' : ''} />
                     <span>{post.likesCount} Like{post.likesCount !== 1 ? 's' : ''}</span>
                   </button>
 
                   <button
                     onClick={() => setExpandedComments((prev) => ({ ...prev, [post.id]: !isCommentsExpanded }))}
-                    className="flex items-center gap-1 text-[11px] font-bold hover:text-slate-800 cursor-pointer"
+                    className="flex items-center gap-1.5 text-[11px] font-semibold hover:text-slate-900 cursor-pointer"
                   >
                     <MessageCircle size={14} />
                     <span>{post.comments.length} Comment{post.comments.length !== 1 ? 's' : ''}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => navigator.clipboard?.writeText(post.text || window.location.href)}
+                    className="flex items-center gap-1.5 text-[11px] font-semibold hover:text-indigo-600 cursor-pointer ml-auto"
+                    title="Copy post text"
+                  >
+                    <Share2 size={14} />
+                    <span>Share</span>
                   </button>
                 </div>
 
