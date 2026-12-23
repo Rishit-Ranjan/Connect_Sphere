@@ -14,7 +14,9 @@ import {
   Trash2,
   FileText,
   X,
-  Pencil
+  Pencil,
+  Megaphone,
+  ArrowUpRight
 } from 'lucide-react';
 
 function PostImage({ imageUrl }) {
@@ -83,12 +85,14 @@ export default function FeedView({
   onDeleteComment,
   onViewProfile,
   notificationTarget,
-  onNavigateTab
+  onNavigateTab,
+  urgentNotices = []
 }) {
   const fileInputRef = useRef(null);
   const attachmentInputRef = useRef(null);
 
   const [activeFilter, setActiveFilter] = useState('All');
+  const [dismissedBannerId, setDismissedBannerId] = useState(null);
   const [newPostText, setNewPostText] = useState('');
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
@@ -305,8 +309,54 @@ export default function FeedView({
     return true;
   });
 
+  const pinnedUrgentNotice = urgentNotices.find((n) => n.id !== dismissedBannerId);
+
+  const getPostTags = (post) => {
+    const content = `${post.text || ''} ${post.fileName || ''}`.toLowerCase();
+    const tags = [];
+    if (post.author?.role === 'admin') tags.push({ label: 'ANNOUNCEMENT', tone: 'indigo' });
+    if (/\b(placement|drive|recruit|recruitment|internship|job|ctc|resume|interview|hire|hiring|package|offer)\b/.test(content)) {
+      tags.push({ label: 'PLACEMENT', tone: 'amber' });
+    }
+    if (post.fileName) {
+      const ext = post.fileName.split('.').pop()?.toUpperCase();
+      tags.push({ label: ext === 'PDF' ? 'PDF' : 'FILE', tone: 'emerald' });
+    } else if (/\b(notes?|exam|study|midterm|assignment|lecture|syllabus|slides|unit|handwritten|lab)\b/.test(content)) {
+      tags.push({ label: 'COURSE MATERIAL', tone: 'blue' });
+    }
+    if (/\b(deadline|closes|last date|due)\b/.test(content)) {
+      tags.push({ label: 'DEADLINE', tone: 'rose' });
+    }
+    return tags;
+  };
+
   return (
     <div className="flex-1 p-4 sm:p-6 space-y-5 max-w-3xl mx-auto font-sans">
+      {pinnedUrgentNotice && (
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-900 shadow-sm">
+          <button
+            type="button"
+            onClick={() => onNavigateTab?.('notices')}
+            className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group"
+          >
+            <Megaphone size={15} className="text-indigo-600 shrink-0" />
+            <span className="text-xs font-semibold truncate group-hover:underline">
+              {pinnedUrgentNotice.title}
+            </span>
+            <ArrowUpRight size={13} className="text-indigo-500 shrink-0 hidden sm:inline" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setDismissedBannerId(pinnedUrgentNotice.id)}
+            className="p-1 rounded-lg text-indigo-500 hover:text-indigo-800 hover:bg-indigo-100/70 transition-colors cursor-pointer shrink-0"
+            aria-label="Dismiss announcement"
+            title="Dismiss"
+          >
+            <X size={13} />
+          </button>
+        </div>
+      )}
+
       <div className="space-y-3">
         <div>
           <h1 className="font-display font-bold text-slate-900 text-2xl tracking-tight">Home</h1>
@@ -522,6 +572,44 @@ export default function FeedView({
                     {postActionError.message}
                   </p>
                 )}
+
+                {(() => {
+                  const postTags = getPostTags(post);
+                  const isPlacement = postTags.some((t) => t.label === 'PLACEMENT');
+                  const isCourseMaterial = postTags.some((t) => t.label === 'COURSE MATERIAL');
+                  const toneMap = {
+                    indigo: 'bg-indigo-50 text-indigo-700',
+                    amber: 'bg-amber-50 text-amber-800',
+                    emerald: 'bg-emerald-50 text-emerald-800',
+                    blue: 'bg-blue-50 text-blue-800',
+                    rose: 'bg-rose-50 text-rose-800'
+                  };
+                  if (postTags.length === 0) return null;
+                  return (
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {postTags.map((tag) => (
+                          <span
+                            key={tag.label}
+                            className={`text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-full ${toneMap[tag.tone] || toneMap.indigo}`}
+                          >
+                            {tag.label}
+                          </span>
+                        ))}
+                      </div>
+                      {(isPlacement || isCourseMaterial) && (
+                        <button
+                          type="button"
+                          onClick={() => onNavigateTab?.(isPlacement ? 'notices' : 'resources')}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                        >
+                          <span>{isPlacement ? 'View Details' : 'Open Library'}</span>
+                          <ArrowUpRight size={12} />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {editingPostId === post.id ? (
                   <div className="space-y-2">

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React from 'react';
-import { UserPlus, XCircle, Bell, GraduationCap, BookOpen, FileText, Plus, Check } from 'lucide-react';
+import { UserPlus, XCircle, Bell, GraduationCap, BookOpen, FileText, Plus, Check, CalendarClock } from 'lucide-react';
 
 export default function RightSidebar({
   currentUser,
@@ -12,6 +12,7 @@ export default function RightSidebar({
   onConnect,
   onFollow,
   urgentNotices,
+  notices = [],
   onStartDirectMessage,
   setActiveTab
 }) {
@@ -177,6 +178,48 @@ export default function RightSidebar({
             );
           })}
         </div>
+      </div>
+
+      {/* Compact Upcoming Deadlines Widget */}
+      <div className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(15,23,42,0.04)]">
+        <div className="flex items-center justify-between mb-3.5">
+          <h3 className="font-display font-bold text-slate-500 text-xs uppercase tracking-wider flex items-center gap-1.5">
+            <CalendarClock size={13} className="text-indigo-600" />
+            Upcoming
+          </h3>
+          <button
+            type="button"
+            onClick={() => setActiveTab?.('notices')}
+            className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+          >
+            View all
+          </button>
+        </div>
+
+        {notices.length > 0 ? (
+          <div className="space-y-2">
+            {notices.slice(0, 3).map((notice) => (
+              <button
+                key={notice.id}
+                type="button"
+                onClick={() => setActiveTab?.('notices')}
+                className="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50/60 transition-colors cursor-pointer"
+              >
+                <p className="text-xs font-semibold text-slate-900 line-clamp-1">{notice.title}</p>
+                <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+                  {notice.category || 'General'}
+                  {notice.createdAt
+                    ? ` • ${new Date(notice.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}`
+                    : ''}
+                </p>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-slate-400 text-center py-3 bg-slate-50 rounded-xl">
+            No upcoming deadlines yet.
+          </p>
+        )}
       </div>
 
       {/* Online Contacts */}

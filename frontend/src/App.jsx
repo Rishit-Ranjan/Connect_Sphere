@@ -1185,6 +1185,7 @@ export default function App() {
               onViewProfile={handleViewProfile}
               notificationTarget={notificationTarget}
               onNavigateTab={setActiveTab}
+              urgentNotices={urgentNotices}
             />
           )}
 
@@ -1295,6 +1296,7 @@ export default function App() {
               onConnect={handleConnectWithUser}
               onFollow={handleFollowUser}
               urgentNotices={urgentNotices}
+              notices={notices}
               onStartDirectMessage={handleStartDirectMessage}
               setActiveTab={setActiveTab}
             />
