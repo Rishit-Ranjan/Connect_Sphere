@@ -1268,6 +1268,8 @@ export default function App() {
               onRemoveUser={handleRemoveUser}
               onUpdateUserRole={handleUpdateUserRole}
               onDeletePost={handleDeletePost}
+              onAddNotice={handleAddNotice}
+              onViewProfile={handleViewProfile}
             />
           )}
 

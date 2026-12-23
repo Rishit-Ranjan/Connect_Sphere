@@ -2,260 +2,488 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import React, { useState } from 'react';
-import { Shield, Users, FileText, Bell, Download, Trash2, Activity, CheckCircle } from 'lucide-react';
-export default function AdminDashboard({ currentUser, users, posts, notices, resources, onRemoveUser, onUpdateUserRole, onDeletePost }) {
-    const [searchUserQuery, setSearchUserQuery] = useState('');
-    // Real audit logs should be generated from actual user actions
-    // Simulated audit logs removed to eliminate hardcoded placeholder data
-    // Statistics calculation
-    const totalDownloads = resources.reduce((acc, curr) => acc + curr.downloadCount, 0);
-    const filteredUsers = users.filter((u) => {
-        return (u.name.toLowerCase().includes(searchUserQuery.toLowerCase()) ||
-            u.handle.toLowerCase().includes(searchUserQuery.toLowerCase()) ||
-            (u.department && u.department.toLowerCase().includes(searchUserQuery.toLowerCase())));
+import React, { useMemo, useState } from 'react';
+import {
+  Shield,
+  Users,
+  FileText,
+  AlertTriangle,
+  Briefcase,
+  Trash2,
+  Activity,
+  Megaphone,
+  Eye,
+  Send,
+  Search
+} from 'lucide-react';
+
+export default function AdminDashboard({
+  currentUser,
+  users = [],
+  posts = [],
+  notices = [],
+  resources = [],
+  onRemoveUser,
+  onUpdateUserRole,
+  onDeletePost,
+  onAddNotice,
+  onViewProfile
+}) {
+  const [activeTable, setActiveTable] = useState('users');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [roleFilter, setRoleFilter] = useState('All');
+  const [departmentFilter, setDepartmentFilter] = useState('All');
+
+  // Broadcast composer state
+  const [broadcastTitle, setBroadcastTitle] = useState('');
+  const [broadcastContent, setBroadcastContent] = useState('');
+  const [broadcastCategory, setBroadcastCategory] = useState('Placements');
+  const [broadcastUrgent, setBroadcastUrgent] = useState(true);
+  const [broadcastStatus, setBroadcastStatus] = useState('');
+
+  // KPI calculations from real records
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const activePostsToday = posts.filter(
+    (p) => p.createdAt && new Date(p.createdAt) >= startOfToday
+  ).length;
+  const activePlacementDrives = notices.filter(
+    (n) => (n.category || '').toLowerCase() === 'placements'
+  ).length;
+  const reportedItemsCount = 0;
+
+  const departments = useMemo(() => {
+    const set = new Set();
+    users.forEach((u) => {
+      if (u.department?.trim()) set.add(u.department.trim());
     });
-    // Live audit trail derived from real records (newest first) — no placeholder data.
-    const auditLogs = [
-        ...posts.map((post) => ({
-            id: `post-${post.id}`,
-            action: 'POST PUBLISHED',
-            details: `${(post.text || '').slice(0, 70)}${(post.text || '').length > 70 ? '...' : ''}`,
-            user: post.author?.name || '—',
-            createdAt: post.createdAt ? new Date(post.createdAt).getTime() : 0
-        })),
-        ...notices.map((notice) => ({
-            id: `notice-${notice.id}`,
-            action: 'NOTICE BROADCAST',
-            details: notice.title || '—',
-            user: notice.authorName || '—',
-            createdAt: notice.createdAt ? new Date(notice.createdAt).getTime() : 0
-        })),
-        ...resources.map((resource) => ({
-            id: `resource-${resource.id}`,
-            action: 'RESOURCE UPLOADED',
-            details: resource.title || '—',
-            user: resource.uploadedBy || '—',
-            createdAt: resource.createdAt ? new Date(resource.createdAt).getTime() : 0
-        }))
-    ]
-        .sort((a, b) => b.createdAt - a.createdAt)
-        .slice(0, 12)
-        .map((log) => ({
-            ...log,
-            time: log.createdAt
-                ? new Date(log.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-                : '—'
-        }));
-    return (<div className="flex-1 p-4 sm:p-6 space-y-6 max-w-5xl mx-auto font-sans">
-      
-      {/* Page Editorial Header */}
-      <div className="pb-4 border-b border-slate-200">
-        <h1 className="font-display font-extrabold text-slate-900 text-2xl tracking-tight flex items-center gap-2">
-          <Shield className="text-indigo-600 animate-pulse" size={22}/>
-          ConnectSphere System Administration
-        </h1>
-        <p className="text-slate-500 text-xs mt-0.5">Manage system directories, view live audit trails, promote participants, and moderate campus posts.</p>
+    return ['All', ...Array.from(set)];
+  }, [users]);
+
+  const filteredUsers = users.filter((u) => {
+    const q = searchQuery.toLowerCase();
+    const matchesSearch =
+      !q ||
+      (u.name || '').toLowerCase().includes(q) ||
+      (u.handle || '').toLowerCase().includes(q) ||
+      (u.department || '').toLowerCase().includes(q);
+    const matchesRole = roleFilter === 'All' || u.role === roleFilter;
+    const matchesDepartment =
+      departmentFilter === 'All' || (u.department || '').trim() === departmentFilter;
+    return matchesSearch && matchesRole && matchesDepartment;
+  });
+
+  const filteredPosts = posts.filter((p) => {
+    const q = searchQuery.toLowerCase();
+    const matchesSearch =
+      !q ||
+      (p.text || '').toLowerCase().includes(q) ||
+      (p.author?.name || '').toLowerCase().includes(q) ||
+      (p.author?.handle || '').toLowerCase().includes(q);
+    const matchesRole = roleFilter === 'All' || p.author?.role === roleFilter;
+    return matchesSearch && matchesRole;
+  });
+
+  // Live audit trail derived from real records (newest first)
+  const auditLogs = [
+    ...posts.map((post) => ({
+      id: `post-${post.id}`,
+      action: 'POST PUBLISHED',
+      details: `${(post.text || '').slice(0, 70)}${(post.text || '').length > 70 ? '...' : ''}`,
+      user: post.author?.name || '—',
+      createdAt: post.createdAt ? new Date(post.createdAt).getTime() : 0
+    })),
+    ...notices.map((notice) => ({
+      id: `notice-${notice.id}`,
+      action: 'NOTICE BROADCAST',
+      details: notice.title || '—',
+      user: notice.authorName || '—',
+      createdAt: notice.createdAt ? new Date(notice.createdAt).getTime() : 0
+    })),
+    ...resources.map((resource) => ({
+      id: `resource-${resource.id}`,
+      action: 'RESOURCE UPLOADED',
+      details: resource.title || '—',
+      user: resource.uploadedBy || '—',
+      createdAt: resource.createdAt ? new Date(resource.createdAt).getTime() : 0
+    }))
+  ]
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, 10)
+    .map((log) => ({
+      ...log,
+      time: log.createdAt
+        ? new Date(log.createdAt).toLocaleString([], {
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          })
+        : '—'
+    }));
+
+  const handleBroadcastSubmit = async (e) => {
+    e.preventDefault();
+    if (!broadcastTitle.trim() || !broadcastContent.trim()) return;
+    setBroadcastStatus('Sending...');
+    try {
+      await onAddNotice?.({
+        title: broadcastTitle.trim(),
+        content: broadcastContent.trim(),
+        category: broadcastCategory,
+        isUrgent: broadcastUrgent
+      });
+      setBroadcastTitle('');
+      setBroadcastContent('');
+      setBroadcastStatus('Announcement published to all participants.');
+    } catch {
+      setBroadcastStatus('Failed to publish announcement.');
+    }
+  };
+
+  return (
+    <div className="flex-1 p-4 sm:p-6 space-y-6 max-w-5xl mx-auto font-sans">
+      {/* Distinct Moderation Mode Header */}
+      <div className="rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 shadow-md border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold tracking-wider uppercase">
+            <Shield size={11} />
+            Moderation Mode
+          </div>
+          <h1 className="font-display font-bold text-2xl tracking-tight">
+            Admin Moderation Dashboard
+          </h1>
+          <p className="text-slate-300 text-xs">
+            Monitor campus activity, manage users and posts, and broadcast urgent announcements.
+          </p>
+        </div>
+        <div className="text-left sm:text-right text-[11px] font-mono text-slate-400 shrink-0">
+          <span className="block text-white font-semibold">{currentUser?.name}</span>
+          <span>@{currentUser?.handle}</span>
+        </div>
       </div>
 
-      {/* Grid of Statistics Counters */}
+      {/* KPI Summary Row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        
-        <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider">Total Members</span>
-            <Users size={16} className="text-slate-500"/>
+        <div className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(15,23,42,0.04)] space-y-2">
+          <div className="flex items-center justify-between text-slate-500">
+            <span className="text-[10px] font-bold uppercase tracking-wider">Total Users</span>
+            <Users size={16} className="text-indigo-600" />
           </div>
-          <div className="flex items-baseline gap-1">
-            <span className="text-2xl font-extrabold text-slate-900">{users.length}</span>
-            <span className="text-[9px] font-mono text-emerald-600 font-bold">Active</span>
-          </div>
+          <span className="block text-2xl font-extrabold text-slate-900">{users.length}</span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider">Active Broadcasts</span>
-            <Bell size={16} className="text-slate-500"/>
+        <div className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(15,23,42,0.04)] space-y-2">
+          <div className="flex items-center justify-between text-slate-500">
+            <span className="text-[10px] font-bold uppercase tracking-wider">Active Posts Today</span>
+            <FileText size={16} className="text-blue-600" />
           </div>
-          <div className="flex items-baseline gap-1">
-            <span className="text-2xl font-extrabold text-slate-900">{posts.length}</span>
-            <span className="text-[9px] font-mono text-indigo-600 font-bold">Feeds</span>
-          </div>
+          <span className="block text-2xl font-extrabold text-slate-900">{activePostsToday}</span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider">Academic Bulletins</span>
-            <FileText size={16} className="text-slate-500"/>
+        <div className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(15,23,42,0.04)] space-y-2">
+          <div className="flex items-center justify-between text-slate-500">
+            <span className="text-[10px] font-bold uppercase tracking-wider">Reported Items</span>
+            <AlertTriangle size={16} className="text-amber-600" />
           </div>
-          <div className="flex items-baseline gap-1">
-            <span className="text-2xl font-extrabold text-slate-900">{notices.length}</span>
-            <span className="text-[9px] font-mono text-amber-600 font-bold">Notices</span>
-          </div>
+          <span className="block text-2xl font-extrabold text-slate-900">{reportedItemsCount}</span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider">Material Downloads</span>
-            <Download size={16} className="text-slate-500"/>
+        <div className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(15,23,42,0.04)] space-y-2">
+          <div className="flex items-center justify-between text-slate-500">
+            <span className="text-[10px] font-bold uppercase tracking-wider">Active Placement Drives</span>
+            <Briefcase size={16} className="text-emerald-600" />
           </div>
-          <div className="flex items-baseline gap-1">
-            <span className="text-2xl font-extrabold text-slate-900">{totalDownloads}</span>
-            <span className="text-[9px] font-mono text-slate-500 font-medium">Times</span>
-          </div>
+          <span className="block text-2xl font-extrabold text-slate-900">{activePlacementDrives}</span>
         </div>
-
       </div>
 
-      {/* Main Panel Content: Directory & Audit logs */}
+      {/* Broadcast Composer */}
+      <form
+        onSubmit={handleBroadcastSubmit}
+        className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(15,23,42,0.04)] border-l-4 border-l-amber-500 space-y-3"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-display font-bold text-slate-900 text-sm flex items-center gap-2">
+            <Megaphone size={16} className="text-amber-600" />
+            Broadcast Composer
+          </h2>
+          <label className="flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={broadcastUrgent}
+              onChange={(e) => setBroadcastUrgent(e.target.checked)}
+              className="rounded border-slate-300 text-amber-600 focus:ring-amber-500"
+            />
+            Pin as Urgent Banner
+          </label>
+        </div>
+
+        <div className="grid sm:grid-cols-3 gap-3">
+          <input
+            type="text"
+            required
+            value={broadcastTitle}
+            onChange={(e) => setBroadcastTitle(e.target.value)}
+            placeholder="Announcement title..."
+            className="sm:col-span-2 text-xs px-3.5 py-2 bg-slate-50 rounded-xl border border-transparent focus:bg-white focus:border-indigo-300 focus:outline-none"
+          />
+          <select
+            value={broadcastCategory}
+            onChange={(e) => setBroadcastCategory(e.target.value)}
+            className="text-xs px-3 py-2 bg-slate-50 rounded-xl border border-transparent focus:bg-white focus:border-indigo-300 focus:outline-none"
+          >
+            <option value="Placements">Placements</option>
+            <option value="Academics">Academics</option>
+            <option value="Schedules">Schedules</option>
+            <option value="General">General</option>
+          </select>
+        </div>
+
+        <textarea
+          required
+          rows={2}
+          value={broadcastContent}
+          onChange={(e) => setBroadcastContent(e.target.value)}
+          placeholder="Write the official announcement for all students..."
+          className="w-full text-xs px-3.5 py-2 bg-slate-50 rounded-xl border border-transparent focus:bg-white focus:border-indigo-300 focus:outline-none resize-none"
+        />
+
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-medium text-emerald-700">{broadcastStatus}</span>
+          <button
+            type="submit"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold shadow-sm transition-colors cursor-pointer"
+          >
+            <Send size={13} />
+            Publish Broadcast
+          </button>
+        </div>
+      </form>
+
+      {/* Main Content: Data Table (Users & Posts) + Audit Trail */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        {/* User Management Directory (Takes 2/3 of grid width) */}
-        <div className="bg-white border border-slate-200 rounded-3xl shadow-sm lg:col-span-2 overflow-hidden">
-          
-          <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h3 className="font-display font-extrabold text-slate-900 text-sm">Participant Directory</h3>
-              <p className="text-[10px] text-slate-400 mt-0.5">Change moderation roles or ban unauthorized student profiles.</p>
+        <div className="bg-white rounded-2xl shadow-[0_1px_4px_rgba(15,23,42,0.04)] lg:col-span-2 overflow-hidden">
+          <div className="p-5 border-b border-slate-100 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex rounded-xl bg-slate-100 p-1">
+                <button
+                  type="button"
+                  onClick={() => setActiveTable('users')}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                    activeTable === 'users'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  Users ({users.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTable('posts')}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                    activeTable === 'posts'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  Posts ({posts.length})
+                </button>
+              </div>
+
+              <div className="relative flex-1 sm:flex-none sm:w-52">
+                <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={`Search ${activeTable}...`}
+                  className="w-full text-xs pl-8 pr-3 py-1.5 bg-slate-50 rounded-xl border border-transparent focus:bg-white focus:border-indigo-300 focus:outline-none"
+                />
+              </div>
             </div>
 
-            <input type="text" placeholder="Search directory..." value={searchUserQuery} onChange={(e) => setSearchUserQuery(e.target.value)} className="text-xs px-3 py-1.5 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-slate-50/50"/>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={roleFilter}
+                onChange={(e) => setRoleFilter(e.target.value)}
+                className="text-xs px-3 py-1.5 bg-slate-50 rounded-xl border border-transparent focus:outline-none"
+              >
+                <option value="All">All Roles</option>
+                <option value="student">Student</option>
+                <option value="admin">Admin</option>
+              </select>
+
+              {activeTable === 'users' && (
+                <select
+                  value={departmentFilter}
+                  onChange={(e) => setDepartmentFilter(e.target.value)}
+                  className="text-xs px-3 py-1.5 bg-slate-50 rounded-xl border border-transparent focus:outline-none"
+                >
+                  {departments.map((dept) => (
+                    <option key={dept} value={dept}>
+                      {dept === 'All' ? 'All Batches / Depts' : dept}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[10px] uppercase font-bold tracking-wider">
-                  <th className="p-4">User Details</th>
-                  <th className="p-4">Department / Branch</th>
-                  <th className="p-4">Role Status</th>
-                  <th className="p-4 text-right">Moderation</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredUsers.map((u) => {
-            const isSelf = u.id === currentUser.id;
-            return (<tr key={u.id} className="hover:bg-slate-50/50 transition-colors">
-                      
-                      <td className="p-4">
-                        <div className="flex items-center gap-3">
-                          <img src={u.avatarUrl} alt={u.name} className="w-8.5 h-8.5 rounded-full object-cover border border-slate-100" referrerPolicy="no-referrer"/>
+            {activeTable === 'users' ? (
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="px-5 py-3">User</th>
+                    <th className="px-3 py-3">Batch / Dept</th>
+                    <th className="px-3 py-3">Role</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredUsers.map((user) => (
+                    <tr key={user.id} className="hover:bg-slate-50/70 transition-colors">
+                      <td className="px-5 py-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <img
+                            src={user.avatarUrl || null}
+                            alt=""
+                            className="w-8 h-8 rounded-full object-cover border border-slate-100 shrink-0"
+                          />
                           <div className="min-w-0">
-                            <span className="block font-extrabold text-slate-900 truncate leading-snug">{u.name}</span>
-                            <span className="block text-[9px] text-slate-400 truncate mt-0.5">@{u.handle}</span>
+                            <p className="font-bold text-slate-900 truncate">{user.name}</p>
+                            <p className="text-[11px] text-slate-500 truncate">@{user.handle}</p>
                           </div>
                         </div>
                       </td>
-
-                      <td className="p-4 text-stone-600 truncate max-w-[120px]">
-                        {u.department || '—'}
+                      <td className="px-3 py-3 text-slate-600">
+                        {user.department || '—'}
                       </td>
-
-                      <td className="p-4">
-                        {u.role === 'admin' ? (<span className="text-[9px] font-mono font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded">
-                            ADMIN
-                          </span>) : (<span className="text-[9px] font-mono font-medium bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded">
-                            STUDENT
-                          </span>)}
+                      <td className="px-3 py-3">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateUserRole?.(user.id, user.role === 'admin' ? 'student' : 'admin')
+                          }
+                          disabled={user.id === currentUser?.id}
+                          className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full cursor-pointer disabled:opacity-50 ${
+                            user.role === 'admin'
+                              ? 'bg-amber-50 text-amber-800'
+                              : 'bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'
+                          }`}
+                          title="Click to toggle role"
+                        >
+                          {user.role}
+                        </button>
                       </td>
-
-                      <td className="p-4 text-right">
+                      <td className="px-5 py-3">
                         <div className="flex items-center justify-end gap-1.5">
-                          {/* Role toggler */}
-                          {!isSelf && (<button onClick={() => onUpdateUserRole(u.id, u.role === 'admin' ? 'participant' : 'admin')} className="px-2 py-1 border border-slate-200 hover:border-slate-400 rounded text-[9px] font-mono font-bold text-slate-600 transition-colors cursor-pointer" title="Toggle admin role">
-                              {u.role === 'admin' ? 'DEMOTE' : 'PROMOTE'}
-                            </button>)}
-
-                          {/* Delete/Ban User */}
-                          {!isSelf && (<button onClick={() => {
-                        if (confirm(`Are you sure you want to ban and remove ${u.name} from ConnectSphere?`)) {
-                            onRemoveUser(u.id);
-                        }
-                    }} className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50/50 transition-all cursor-pointer" title="Ban member">
-                              <Trash2 size={13}/>
-                            </button>)}
-
-                          {isSelf && (<span className="text-[9px] font-mono font-bold text-slate-400 px-2 italic">You</span>)}
+                          <button
+                            type="button"
+                            onClick={() => onViewProfile?.(user)}
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer"
+                            title="View profile"
+                          >
+                            <Eye size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={user.id === currentUser?.id}
+                            onClick={() => onRemoveUser?.(user.id)}
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer disabled:opacity-40"
+                            title="Remove user"
+                          >
+                            <Trash2 size={14} />
+                          </button>
                         </div>
                       </td>
-
-                    </tr>);
-        })}
-              </tbody>
-            </table>
+                    </tr>
+                  ))}
+                  {filteredUsers.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="px-5 py-8 text-center text-xs text-slate-400">
+                        No users match your filters.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            ) : (
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="px-5 py-3">Author</th>
+                    <th className="px-3 py-3">Post Content</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredPosts.map((post) => (
+                    <tr key={post.id} className="hover:bg-slate-50/70 transition-colors">
+                      <td className="px-5 py-3 whitespace-nowrap">
+                        <p className="font-bold text-slate-900">{post.author?.name || '—'}</p>
+                        <p className="text-[10px] text-slate-500 uppercase">{post.author?.role}</p>
+                      </td>
+                      <td className="px-3 py-3 text-slate-700 max-w-xs truncate">
+                        {post.text}
+                      </td>
+                      <td className="px-5 py-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => onDeletePost?.(post.id)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                          title="Delete post"
+                        >
+                          <Trash2 size={13} />
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredPosts.length === 0 && (
+                    <tr>
+                      <td colSpan={3} className="px-5 py-8 text-center text-xs text-slate-400">
+                        No posts match your filters.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            )}
           </div>
-
         </div>
 
-        {/* Live Activity Audit Trail (Takes 1/3 grid width) */}
-        <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-            <h3 className="font-display font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
-              <Activity size={14} className="text-indigo-600 animate-pulse"/>
-              Live Audit Trails
+        {/* Live Audit Trail */}
+        <div className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(15,23,42,0.04)] space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-display font-bold text-slate-900 text-sm flex items-center gap-1.5">
+              <Activity size={15} className="text-indigo-600" />
+              Live Audit Trail
             </h3>
-            <span className="text-[9px] font-mono text-slate-400">LOGS</span>
+            <span className="text-[10px] font-mono text-slate-400">RECENT</span>
           </div>
 
-          <div className="space-y-4 max-h-[360px] overflow-y-auto pr-1">
-            {auditLogs.length === 0 && (<div className="text-center py-6 border border-dashed border-slate-200 rounded-xl">
-                <Activity size={18} className="mx-auto text-slate-300 mb-2"/>
-                <p className="text-[10px] text-slate-400 font-medium">No activity recorded yet.</p>
-              </div>)}
-            {auditLogs.map((log) => (<div key={log.id} className="border-b border-slate-100 last:border-0 pb-3 last:pb-0 space-y-1">
-                <div className="flex justify-between text-[10px] font-mono">
-                  <span className="font-bold text-slate-800">{log.action}</span>
-                  <span className="text-slate-400">{log.time}</span>
+          {auditLogs.length > 0 ? (
+            <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+              {auditLogs.map((log) => (
+                <div key={log.id} className="p-3 rounded-xl bg-slate-50 space-y-1">
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
+                    <span className="font-bold text-indigo-700">{log.action}</span>
+                    <span className="text-slate-400">{log.time}</span>
+                  </div>
+                  <p className="text-xs font-medium text-slate-800 line-clamp-2">{log.details}</p>
+                  <p className="text-[10px] text-slate-500">By {log.user}</p>
                 </div>
-                <p className="text-[10px] text-slate-500 leading-normal">
-                  {log.details}
-                </p>
-                <p className="text-[9px] text-slate-400 font-mono italic">
-                  Operator: {log.user}
-                </p>
-              </div>))}
-          </div>
-
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[9px] font-mono text-slate-400">
-            <span>Server: Operational</span>
-            <div className="flex items-center gap-1">
-              <CheckCircle size={10} className="text-emerald-500"/>
-              <span>TLS Secure</span>
+              ))}
             </div>
-          </div>
-        </div>
-
-      </div>
-
-      {/* Post Moderation Section */}
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mt-6">
-        <h2 className="text-xl font-semibold text-slate-900 mb-4">Post Moderation</h2>
-
-        <div className="space-y-4">
-          {posts.slice(0, 8).map((post) => (
-            <div
-              key={post.id}
-              className="flex items-start justify-between gap-4 border border-slate-200 rounded-xl p-4"
-            >
-              <div className="min-w-0">
-                <p className="font-medium text-slate-900">
-                  {post.author?.name || 'Unknown User'}
-                </p>
-                <p className="text-sm text-slate-600 break-words">
-                  {post.text || 'No text content'}
-                </p>
-              </div>
-
-              <button
-                onClick={() => onDeletePost(post.id)}
-                className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700"
-              >
-                <Trash2 size={16} />
-                Remove
-              </button>
-            </div>
-          ))}
+          ) : (
+            <p className="text-xs text-slate-400 text-center py-8 bg-slate-50 rounded-xl">
+              No recent activity yet.
+            </p>
+          )}
         </div>
       </div>
-    </div>);
+    </div>
+  );
 }
