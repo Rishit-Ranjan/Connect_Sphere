@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React, { useState } from 'react';
-import { Bell, Home, Shield, Sparkles, LogOut, Search, X, Users, UserPlus, Sun, Moon } from 'lucide-react';
+import { Bell, Home, Shield, LogOut, Search, X, Users, UserPlus, Sun, Moon, MessageSquare } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
 export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout, unreadNotificationsCount }) {
@@ -14,6 +14,7 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
   const isProfileActive = activeTab === 'profile';
   const isNotificationsActive = activeTab === 'notifications';
   const isNetworkActive = activeTab === 'network';
+  const isMessagesActive = activeTab === 'messages';
 
   return (
     <header
@@ -104,6 +105,28 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
           <UserPlus size={18} className={isNetworkActive ? (isDark ? 'navbar-active-icon' : 'text-indigo-600') : ''} />
           <span className="hidden sm:inline text-[11px] font-semibold leading-none whitespace-nowrap">My Network</span>
           {isNetworkActive && (
+            <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-indigo-600" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('messages')}
+          aria-label="Messages"
+          aria-current={isMessagesActive ? 'page' : undefined}
+          className={`relative flex flex-col items-center justify-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+            isMessagesActive
+              ? isDark
+                ? 'navbar-active-item text-slate-900'
+                : 'text-indigo-600 bg-indigo-50/70'
+              : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100/70'
+          }`}
+          title="Messages"
+          id="navbar-messages-btn"
+        >
+          <MessageSquare size={18} className={isMessagesActive ? (isDark ? 'navbar-active-icon' : 'text-indigo-600') : ''} />
+          <span className="hidden sm:inline text-[11px] font-semibold leading-none whitespace-nowrap">Messages</span>
+          {isMessagesActive && (
             <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-indigo-600" />
           )}
         </button>
