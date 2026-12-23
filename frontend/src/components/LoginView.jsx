@@ -175,7 +175,7 @@ export default function LoginView({ verificationNotice }) {
   };
 
   return (
-    <div className={`min-h-screen flex items-center justify-center ${isDark ? 'bg-slate-950' : 'bg-[#f5f6fc]'} p-3 sm:p-6 relative overflow-hidden font-sans`}>
+    <div className={`min-h-[100dvh] flex items-center justify-center ${isDark ? 'bg-slate-950' : 'bg-[#f5f6fc]'} p-4 sm:p-8 lg:p-10 relative overflow-y-auto overflow-x-hidden font-sans`}>
       <img
         src="/welcome-background.png"
         alt=""
@@ -204,9 +204,9 @@ export default function LoginView({ verificationNotice }) {
         <span>{isDark ? 'Dark mode' : 'Light mode'}</span>
       </button>
 
-      <div className="w-full max-w-5xl grid md:grid-cols-5 bg-white border border-white rounded-[1.75rem] shadow-[0_32px_90px_-35px_rgba(30,41,59,0.35)] overflow-hidden relative z-10 transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_40px_100px_-30px_rgba(30,41,59,0.42)] motion-reduce:transition-none motion-reduce:hover:transform-none">
+      <div className={`w-full max-w-5xl my-auto grid md:grid-cols-5 items-stretch bg-white ${isDark ? 'border border-slate-800' : 'border border-slate-200/60'} rounded-3xl shadow-[0_32px_90px_-35px_rgba(30,41,59,0.35)] overflow-hidden relative z-10 transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_40px_100px_-30px_rgba(30,41,59,0.42)] motion-reduce:transition-none motion-reduce:hover:transform-none`}>
         <div
-          className="flex h-44 shrink-0 md:min-h-[650px] md:h-full md:col-span-2 text-slate-100 p-5 sm:p-6 lg:p-8 flex-col justify-between relative overflow-hidden"
+          className="flex h-44 shrink-0 md:h-auto md:col-span-2 text-slate-100 p-5 sm:p-6 lg:p-8 flex-col justify-between relative overflow-hidden"
         >
           <img
             src="/welcome-abstract.png"
@@ -266,10 +266,10 @@ export default function LoginView({ verificationNotice }) {
           </div>
         </div>
 
-        <div className="md:col-span-3 p-5 sm:p-8 lg:p-10 flex flex-col justify-between bg-white">
+        <div className="md:col-span-3 p-6 sm:p-8 lg:p-9 flex flex-col justify-center bg-white">
           <div>
             {activeTab !== 'create' && (
-              <div className="flex items-center gap-1 rounded-2xl border border-slate-100 bg-slate-50 p-1.5 mb-7 sm:mb-10">
+              <div className="flex items-center gap-1 rounded-2xl border border-slate-100 bg-slate-50 p-1.5 mb-6 sm:mb-7">
                 <button
                   type="button"
                   onClick={() => {
@@ -740,8 +740,6 @@ export default function LoginView({ verificationNotice }) {
               </form>
             )}
           </div>
-
-          <div className="pt-6 border-t border-slate-100 mt-6 flex items-center justify-between text-[11px] font-medium text-slate-500" />
         </div>
       </div>
     </div>
