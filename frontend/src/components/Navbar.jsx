@@ -48,7 +48,7 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search posts, people, rooms..."
-              className="w-full text-xs pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-indigo-400 placeholder-slate-400 transition-all"
+              className="w-full text-xs pl-9 pr-8 py-2 bg-slate-100/80 border border-transparent rounded-xl focus:outline-none focus:bg-white focus:border-indigo-300 placeholder-slate-400 transition-all"
               id="navbar-search-input"
             />
             {searchQuery && (

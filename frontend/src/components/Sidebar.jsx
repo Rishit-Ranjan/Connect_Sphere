@@ -66,10 +66,10 @@ export default function Sidebar({
           <button
             key={item.id}
             onClick={handleClick}
-            className={`w-full text-left bg-white border rounded-2xl p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all cursor-pointer group hover:shadow-md ${
+            className={`w-full text-left bg-white rounded-2xl p-4 shadow-[0_1px_4px_rgba(15,23,42,0.04)] transition-all cursor-pointer group hover:shadow-md ${
               isActive
-                ? 'border-indigo-300 ring-2 ring-indigo-100'
-                : 'border-slate-200/80 hover:border-slate-300'
+                ? 'ring-2 ring-indigo-200 bg-indigo-50/20'
+                : 'hover:bg-white'
             }`}
             title={item.label}
             id={`sidebar-tab-${item.id}`}
@@ -107,7 +107,7 @@ export default function Sidebar({
       })}
 
       {/* Recent / Upcoming Notices Section */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      <div className="bg-white rounded-2xl p-4 shadow-[0_1px_4px_rgba(15,23,42,0.04)]">
         <div className="flex items-center justify-between mb-3">
           <h3 className="font-display font-bold text-slate-900 text-sm tracking-tight">
             Upcoming Notices & Placements
@@ -121,7 +121,7 @@ export default function Sidebar({
                 key={notice.id}
                 type="button"
                 onClick={() => setActiveTab('notices')}
-                className="w-full text-left flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50/70 hover:bg-indigo-50/50 border border-slate-100 hover:border-indigo-100 transition-colors cursor-pointer"
+                className="w-full text-left flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50/60 transition-colors cursor-pointer"
               >
                 <Calendar size={14} className="text-indigo-600 shrink-0 mt-0.5" />
                 <div className="min-w-0 flex-1">
@@ -139,7 +139,7 @@ export default function Sidebar({
             ))}
           </div>
         ) : (
-          <p className="text-xs text-slate-400 py-3 text-center border border-dashed border-slate-200 rounded-xl">
+          <p className="text-xs text-slate-400 py-3 text-center bg-slate-50 rounded-xl">
             No upcoming notices yet.
           </p>
         )}

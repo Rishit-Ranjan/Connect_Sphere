@@ -76,7 +76,7 @@ export default function RightSidebar({
       )}
 
       {/* Discover People */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      <div className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(15,23,42,0.04)]">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-display font-bold text-slate-500 text-xs uppercase tracking-wider">
             Discover People
@@ -150,7 +150,7 @@ export default function RightSidebar({
       </div>
 
       {/* Campus Placement Quick Links */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      <div className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(15,23,42,0.04)]">
         <h3 className="font-display font-bold text-slate-500 text-xs uppercase tracking-wider mb-3.5">
           Campus Placement Quick Links
         </h3>
@@ -173,7 +173,7 @@ export default function RightSidebar({
       </div>
 
       {/* Online Contacts */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      <div className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(15,23,42,0.04)]">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-display font-bold text-slate-500 text-xs uppercase tracking-wider">
             Online Contacts
@@ -212,7 +212,7 @@ export default function RightSidebar({
             ))}
           </div>
         ) : (
-          <p className="text-xs text-slate-400 text-center py-4 border border-dashed border-slate-200 rounded-xl">
+          <p className="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-xl">
             No connections online right now.
           </p>
         )}
