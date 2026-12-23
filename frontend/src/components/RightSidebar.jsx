@@ -184,32 +184,38 @@ export default function RightSidebar({
           </div>
         </div>
 
-        <div className="space-y-2.5 max-h-[280px] overflow-y-auto pr-1">
-          {onlineUsers.map((user) => (
-            <div
-              key={user.id}
-              className="flex items-center justify-between gap-2 group cursor-pointer p-1.5 rounded-xl hover:bg-slate-50 transition-colors"
-              onClick={() => onStartDirectMessage(user)}
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <img
-                  src={user.avatarUrl || null}
-                  alt={user.name || 'User Avatar'}
-                  referrerPolicy="no-referrer"
-                  className="w-9 h-9 rounded-full object-cover border border-slate-100 shrink-0"
-                />
-                <div className="min-w-0">
-                  <h4 className="text-xs font-bold text-slate-900 truncate leading-snug group-hover:text-indigo-700">
-                    {user.name}
-                  </h4>
-                  <p className="text-[11px] text-slate-500 truncate mt-0.5">@{user.handle}</p>
+        {onlineUsers.length > 0 ? (
+          <div className="space-y-2.5 max-h-[280px] overflow-y-auto pr-1">
+            {onlineUsers.map((user) => (
+              <div
+                key={user.id}
+                className="flex items-center justify-between gap-2 group cursor-pointer p-1.5 rounded-xl hover:bg-slate-50 transition-colors"
+                onClick={() => onStartDirectMessage(user)}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <img
+                    src={user.avatarUrl || null}
+                    alt={user.name || 'User Avatar'}
+                    referrerPolicy="no-referrer"
+                    className="w-9 h-9 rounded-full object-cover border border-slate-100 shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <h4 className="text-xs font-bold text-slate-900 truncate leading-snug group-hover:text-indigo-700">
+                      {user.name}
+                    </h4>
+                    <p className="text-[11px] text-slate-500 truncate mt-0.5">@{user.handle}</p>
+                  </div>
                 </div>
-              </div>
 
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0 mr-1" />
-            </div>
-          ))}
-        </div>
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0 mr-1" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-slate-400 text-center py-4 border border-dashed border-slate-200 rounded-xl">
+            No connections online right now.
+          </p>
+        )}
       </div>
     </aside>
   );
