@@ -1170,7 +1170,7 @@ export default function App() {
             onOpenMessages={handleOpenMessages}
           />
 
-          <main className="flex-1 min-w-0 overflow-y-auto bg-slate-50">
+          <main className="w-full md:w-[55%] flex-1 min-w-0 overflow-y-auto bg-slate-50">
             {activeTab === 'feed' && (
             <FeedView
               currentUser={currentUser}
@@ -1291,7 +1291,7 @@ export default function App() {
           )}
           </main>
 
-          <div className="hidden md:block md:w-72 lg:w-80 xl:w-[340px] bg-slate-50 shrink-0">
+          <div className="hidden md:block md:w-[20%] bg-slate-50 shrink-0">
             <RightSidebar
               currentUser={currentUser}
               users={users}

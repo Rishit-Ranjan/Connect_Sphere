@@ -53,7 +53,7 @@ export default function Sidebar({
 
   return (
     <aside
-      className="w-full md:w-72 lg:w-80 xl:w-[340px] bg-slate-50 md:h-full font-sans z-30 shrink-0 select-none overflow-y-auto p-3.5 space-y-3"
+      className="w-full md:w-[20%] bg-slate-50 md:h-full font-sans z-30 shrink-0 select-none overflow-y-auto p-3.5 space-y-3"
       id="sidebar-container"
     >
       {/* Navigation Cards */}
