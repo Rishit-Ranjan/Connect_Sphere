@@ -213,6 +213,14 @@ html.dark * {
     color: #111827 !important;
   }
 
+  .dark .navbar-active-item .text-slate-900 {
+    color: #111827 !important;
+  }
+
+  .dark .navbar-active-item .text-slate-500 {
+    color: #475569 !important;
+  }
+
   /* Floating assistant follows the app theme. */
 .dark .chatbot-window {
   background-color: #0f172a;
