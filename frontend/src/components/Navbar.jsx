@@ -21,7 +21,7 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
       className="h-16 bg-white border-b border-slate-200/80 flex items-center justify-between gap-4 px-4 sm:px-6 flex-shrink-0 sticky top-0 z-40 font-sans select-none"
     >
       {/* Left: project icon + name + search bar */}
-      <div className="flex items-center gap-4 sm:gap-6 flex-1 min-w-0">
+      <div className="flex items-center gap-4 min-w-0 shrink-0 lg:flex-1 lg:max-w-md">
         <button
           onClick={() => setActiveTab('feed')}
           className="flex items-center gap-2.5 cursor-pointer focus:outline-none group shrink-0"
@@ -39,7 +39,7 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
           </span>
         </button>
 
-        <div className="hidden md:flex flex-1 max-w-sm">
+        <div className="hidden lg:flex flex-1 max-w-xs">
           <div className="relative w-full">
             <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
             <input
@@ -64,11 +64,11 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
         </div>
       </div>
 
-      {/* Right: home + network + notifications + rooms + theme + profile */}
-      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+      {/* Center: primary navigation with icons and labels */}
+      <nav aria-label="Primary" className="flex items-center justify-center gap-1.5 sm:gap-5 lg:gap-7 shrink-0">
         <button
           onClick={() => setActiveTab('feed')}
-          className={`relative flex items-center justify-center p-2.5 rounded-xl transition-all cursor-pointer ${
+          className={`relative flex flex-col items-center justify-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
             isHomeActive
               ? isDark
                 ? 'navbar-active-item text-slate-900'
@@ -79,7 +79,8 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
           aria-label="Home"
           id="navbar-home-btn"
         >
-          <Home size={19} className={isHomeActive ? (isDark ? 'navbar-active-icon' : 'text-indigo-600 fill-indigo-600/15') : ''} />
+          <Home size={18} className={isHomeActive ? (isDark ? 'navbar-active-icon' : 'text-indigo-600 fill-indigo-600/15') : ''} />
+          <span className="hidden sm:inline text-[11px] font-semibold leading-none whitespace-nowrap">Home</span>
           {isHomeActive && (
             <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-indigo-600" />
           )}
@@ -90,7 +91,7 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
           onClick={() => setActiveTab('network')}
           aria-label="My Network"
           aria-current={isNetworkActive ? 'page' : undefined}
-          className={`relative flex items-center justify-center p-2.5 rounded-xl transition-all cursor-pointer ${
+          className={`relative flex flex-col items-center justify-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
             isNetworkActive
               ? isDark
                 ? 'navbar-active-item text-slate-900'
@@ -100,7 +101,8 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
           title="My Network"
           id="navbar-network-btn"
         >
-          <UserPlus size={19} className={isNetworkActive ? (isDark ? 'navbar-active-icon' : 'text-indigo-600') : ''} />
+          <UserPlus size={18} className={isNetworkActive ? (isDark ? 'navbar-active-icon' : 'text-indigo-600') : ''} />
+          <span className="hidden sm:inline text-[11px] font-semibold leading-none whitespace-nowrap">My Network</span>
           {isNetworkActive && (
             <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-indigo-600" />
           )}
@@ -111,7 +113,7 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
           onClick={() => setActiveTab('notifications')}
           aria-label={`Notifications${unreadNotificationsCount > 0 ? `, ${unreadNotificationsCount} unread` : ''}`}
           aria-current={isNotificationsActive ? 'page' : undefined}
-          className={`relative flex items-center justify-center p-2.5 rounded-xl transition-all cursor-pointer ${
+          className={`relative flex flex-col items-center justify-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
             isNotificationsActive
               ? isDark
                 ? 'navbar-active-item text-slate-900'
@@ -121,9 +123,10 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
           title="Notifications"
           id="navbar-notifications-btn"
         >
-          <Bell size={19} className={isNotificationsActive ? (isDark ? 'navbar-active-icon' : 'text-indigo-600') : ''} />
+          <Bell size={18} className={isNotificationsActive ? (isDark ? 'navbar-active-icon' : 'text-indigo-600') : ''} />
+          <span className="hidden sm:inline text-[11px] font-semibold leading-none whitespace-nowrap">Notifications</span>
           {unreadNotificationsCount > 0 && (
-            <span className="absolute top-1 right-1 min-w-4 text-center text-[10px] font-bold px-1 py-0.5 rounded-full bg-indigo-600 text-white leading-none shadow-sm">
+            <span className="absolute top-0.5 right-1 sm:right-2.5 min-w-4 text-center text-[10px] font-bold px-1 py-0.5 rounded-full bg-indigo-600 text-white leading-none shadow-sm">
               {unreadNotificationsCount}
             </span>
           )}
@@ -134,7 +137,7 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
 
         <button
           onClick={() => setActiveTab('rooms')}
-          className={`relative flex items-center justify-center p-2.5 rounded-xl transition-all cursor-pointer ${
+          className={`relative flex flex-col items-center justify-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
             isRoomsActive
               ? isDark
                 ? 'navbar-active-item text-slate-900'
@@ -145,15 +148,19 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
           aria-label="Campus Rooms"
           id="navbar-rooms-btn"
         >
-          <Users size={19} className={isRoomsActive ? (isDark ? 'navbar-active-icon' : 'text-indigo-600') : ''} />
+          <Users size={18} className={isRoomsActive ? (isDark ? 'navbar-active-icon' : 'text-indigo-600') : ''} />
+          <span className="hidden sm:inline text-[11px] font-semibold leading-none whitespace-nowrap">Campus Rooms</span>
           {isRoomsActive && (
             <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-indigo-600" />
           )}
         </button>
+      </nav>
 
+      {/* Right: theme + profile + logout */}
+      <div className="flex items-center justify-end gap-1.5 sm:gap-2.5 shrink-0 lg:flex-1 lg:max-w-md">
         <button
           onClick={toggleTheme}
-          className="flex items-center gap-1 p-1 rounded-full bg-slate-100 border border-slate-200 transition-all cursor-pointer ml-1"
+          className="flex items-center gap-1 p-1 rounded-full bg-slate-100 border border-slate-200 transition-all cursor-pointer"
           title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
           aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
           id="navbar-theme-toggle"
@@ -168,7 +175,7 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
 
         <button
           onClick={() => setActiveTab('profile')}
-          className={`flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full transition-all cursor-pointer border group ml-1 ${
+          className={`flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full transition-all cursor-pointer border group ${
             isProfileActive
               ? isDark
                 ? 'navbar-active-item border-white'
