@@ -441,7 +441,7 @@ export default function FeedView({
               disabled={isPosting || (!newPostText.trim() && !selectedImage && !attachedFile)}
               className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-45 disabled:pointer-events-none text-white font-semibold text-xs py-2 px-5 rounded-xl flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
             >
-              <span>{isPosting ? 'Posting…' : 'Post'}</span>
+              <span>{isPosting ? 'Posting…' : currentUser?.role === 'admin' ? 'Broadcast' : 'Post'}</span>
               <Send size={12} />
             </button>
           </div>
@@ -744,7 +744,7 @@ export default function FeedView({
           })
         ) : (
           <div className="text-center py-12 bg-white border border-slate-200 rounded-3xl">
-            <p className="text-xs text-slate-400 font-medium">No posts matched your query. Broadcast something!</p>
+            <p className="text-xs text-slate-400 font-medium">No posts matched your query. Share something!</p>
           </div>
         )}
       </div>
