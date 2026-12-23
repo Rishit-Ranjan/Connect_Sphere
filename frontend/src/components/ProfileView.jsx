@@ -609,10 +609,60 @@ export default function ProfileView({
                   >
                     Comments <span className="ml-1 opacity-75">{myComments.length}</span>
                   </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeContributionTab === "uploads"}
+                    onClick={() => setActiveContributionTab("uploads")}
+                    className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${
+                      activeContributionTab === "uploads"
+                        ? "border-emerald-500 bg-emerald-500 text-white"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700"
+                    }`}
+                  >
+                    Uploads <span className="ml-1 opacity-75">{myResources.length}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeContributionTab === "saved"}
+                    onClick={() => setActiveContributionTab("saved")}
+                    className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${
+                      activeContributionTab === "saved"
+                        ? "border-emerald-500 bg-emerald-500 text-white"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700"
+                    }`}
+                  >
+                    Saved <span className="ml-1 opacity-75">0</span>
+                  </button>
                 </div>
 
                 <div role="tabpanel" className="max-h-[350px] space-y-2.5 overflow-y-auto pr-1">
-                  {activeContributionTab === "posts" ? (
+                  {activeContributionTab === "uploads" ? (
+                    myResources.length > 0 ? myResources.map((resource) => (
+                      <article
+                        key={resource.id}
+                        className="rounded-2xl border border-slate-200 bg-white p-3.5 transition-colors hover:border-indigo-200"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-400">
+                          <span>{resource.category || "Resource"}</span>
+                          <span>{resource.fileType} · {resource.fileSize}</span>
+                        </div>
+                        <h5 className="mt-1.5 text-xs font-bold text-slate-900">{resource.title}</h5>
+                        {resource.description && (
+                          <p className="mt-1 line-clamp-2 text-[11px] text-slate-500">{resource.description}</p>
+                        )}
+                      </article>
+                    )) : (
+                      <p className="rounded-xl border border-dashed border-slate-200 px-3 py-6 text-center text-[11px] text-slate-400">
+                        No uploads yet. Share study materials in the Resource Library!
+                      </p>
+                    )
+                  ) : activeContributionTab === "saved" ? (
+                    <p className="rounded-xl border border-dashed border-slate-200 px-3 py-6 text-center text-[11px] text-slate-400">
+                      No saved items yet. Bookmark placement drives or study PDFs from the feed.
+                    </p>
+                  ) : activeContributionTab === "posts" ? (
                     myPosts.length > 0 ? myPosts.map((post) => (
                       <article
                         key={post.id}
