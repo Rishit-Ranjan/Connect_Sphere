@@ -1288,7 +1288,7 @@ export default function App() {
           )}
           </main>
 
-          <div className="hidden md:block md:w-64 lg:w-72 xl:w-[300px] bg-slate-50 shrink-0">
+          <div className="hidden md:block md:w-72 lg:w-80 xl:w-[340px] bg-slate-50 shrink-0">
             <RightSidebar
               currentUser={currentUser}
               users={users}
@@ -1296,7 +1296,6 @@ export default function App() {
               onConnect={handleConnectWithUser}
               onFollow={handleFollowUser}
               urgentNotices={urgentNotices}
-              notices={notices}
               onStartDirectMessage={handleStartDirectMessage}
               setActiveTab={setActiveTab}
             />
