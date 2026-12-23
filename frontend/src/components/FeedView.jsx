@@ -89,6 +89,7 @@ export default function FeedView({
   const attachmentInputRef = useRef(null);
 
   const [searchText, setSearchText] = useState('');
+  const [activeFilter, setActiveFilter] = useState('All');
   const [newPostText, setNewPostText] = useState('');
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
@@ -168,7 +169,6 @@ export default function FeedView({
 
       setNewPostText('');
       setSelectedImage(null);
-      setShowImagePicker(false);
       setAttachedFile(null);
     } catch (error) {
       setPostError(error.message || 'Failed to create post.');
@@ -287,7 +287,17 @@ export default function FeedView({
     setEditPostText('');
   };
 
+  const filterOptions = ['All', 'Announcements', 'Student Posts', 'With Media'];
+
   const filteredPosts = posts.filter((post) => {
+    const matchesFilter =
+      activeFilter === 'All' ||
+      (activeFilter === 'Announcements' && post.author?.role === 'admin') ||
+      (activeFilter === 'Student Posts' && post.author?.role !== 'admin') ||
+      (activeFilter === 'With Media' && (!!post.imageUrl || !!post.fileName));
+
+    if (!matchesFilter) return false;
+
     const searchLower = searchText.toLowerCase();
     return (
       post.text.toLowerCase().includes(searchLower) ||
@@ -298,42 +308,65 @@ export default function FeedView({
   });
 
   return (
-    <div className="flex-1 p-4 sm:p-6 space-y-6 max-w-4xl mx-auto font-sans">
-      <div className="pb-4 border-b border-slate-200">
+    <div className="flex-1 p-4 sm:p-6 space-y-5 max-w-3xl mx-auto font-sans">
+      <div className="space-y-3">
         <div>
-          <h1 className="font-display font-extrabold text-slate-900 text-2xl tracking-tight">Home</h1>
-          <p className="text-slate-500 text-xs">Share projects, thoughts, announcements, and campus updates.</p>
+          <h1 className="font-display font-bold text-slate-900 text-2xl tracking-tight">Home</h1>
+          <p className="text-slate-500 text-xs mt-1">Share projects, thoughts, announcements, and campus updates.</p>
         </div>
-        <div className="relative mt-3">
-          <span className="absolute inset-y-0 left-3 flex items-center text-slate-400">
-            <Search size={14} />
-          </span>
-          <input
-            type="text"
-            placeholder="Search feed..."
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-            className="w-full text-xs pl-9 pr-3 py-1.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-650"
-          />
+
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-center gap-2 flex-wrap">
+            {filterOptions.map((option) => {
+              const isSelected = activeFilter === option;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => setActiveFilter(option)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${
+                    isSelected
+                      ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                      : 'bg-white text-slate-700 border-slate-200/80 hover:border-slate-300 hover:bg-slate-50'
+                  }`}
+                >
+                  {option}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="relative sm:w-52">
+            <span className="absolute inset-y-0 left-3 flex items-center text-slate-400">
+              <Search size={13} />
+            </span>
+            <input
+              type="text"
+              placeholder="Search feed..."
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              className="w-full text-xs pl-8 pr-3 py-1.5 bg-white border border-slate-200/80 rounded-full focus:outline-none focus:border-indigo-400"
+            />
+          </div>
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
+      <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
         <form onSubmit={handleCreatePost}>
           <div className="flex gap-3 items-start">
             <img
               src={currentUser.avatarUrl || null}
               alt={currentUser.name || 'User Avatar'}
               referrerPolicy="no-referrer"
-              className="w-10 h-10 rounded-full object-cover border border-slate-100 shrink-0"
+              className="w-10 h-10 rounded-full object-cover border border-slate-100 shrink-0 mt-0.5"
             />
             <div className="flex-1">
               <textarea
                 value={newPostText}
                 onChange={(e) => setNewPostText(e.target.value)}
                 placeholder={`What's on your mind, ${currentUser.name.split(' ')[0]}?`}
-                rows={3}
-                className="w-full text-xs text-slate-800 placeholder-slate-400 resize-none border-0 focus:ring-0 focus:outline-none py-1.5"
+                rows={2}
+                className="w-full text-sm text-slate-800 placeholder-slate-400 resize-none bg-slate-50/70 border border-slate-200/70 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-indigo-300 focus:ring-0 focus:outline-none transition-colors"
               />
 
               {selectedImage && (
@@ -376,8 +409,8 @@ export default function FeedView({
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-slate-100 mt-4 pt-3">
-            <div className="flex items-center gap-1">
+          <div className="flex items-center justify-between mt-3.5 pt-3 border-t border-slate-100">
+            <div className="flex items-center gap-2 flex-wrap">
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -397,18 +430,26 @@ export default function FeedView({
                 onClick={() => {
                   fileInputRef.current?.click();
                 }}
-                className={`p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-50 flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${selectedImage ? 'text-indigo-600 bg-indigo-50' : ''}`}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  selectedImage
+                    ? 'text-indigo-700 bg-indigo-50 border-indigo-200'
+                    : 'text-slate-700 bg-white border-slate-200 hover:bg-slate-50'
+                }`}
               >
-                <ImageIcon size={14} />
+                <ImageIcon size={14} className="text-slate-500" />
                 <span>Upload Image</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => attachmentInputRef.current?.click()}
-                className={`p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-50 flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${attachedFile ? 'text-indigo-600 bg-indigo-50' : ''}`}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  attachedFile
+                    ? 'text-indigo-700 bg-indigo-50 border-indigo-200'
+                    : 'text-slate-700 bg-white border-slate-200 hover:bg-slate-50'
+                }`}
               >
-                <Paperclip size={14} />
+                <Paperclip size={14} className="text-slate-500" />
                 <span>Attach File</span>
               </button>
             </div>
@@ -418,7 +459,7 @@ export default function FeedView({
               disabled={isPosting || (!newPostText.trim() && !selectedImage && !attachedFile)}
               className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-45 disabled:pointer-events-none text-white font-semibold text-xs py-2 px-5 rounded-xl flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
             >
-              <span>{isPosting ? 'Posting…' : 'Broadcast'}</span>
+              <span>{isPosting ? 'Posting…' : 'Post'}</span>
               <Send size={12} />
             </button>
           </div>
@@ -432,9 +473,9 @@ export default function FeedView({
             const hasLiked = !!post.likedByMe;
 
             return (
-              <div id={`feed-post-${post.id}`} key={post.id} className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
+              <div id={`feed-post-${post.id}`} key={post.id} className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-3.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <button
                       type="button"
                       onClick={() => onViewProfile?.(post.author)}
@@ -445,51 +486,52 @@ export default function FeedView({
                         src={post.author.avatarUrl || null}
                         alt=""
                         referrerPolicy="no-referrer"
-                        className="w-9 h-9 rounded-full object-cover border border-slate-100"
+                        className="w-10 h-10 rounded-full object-cover border border-slate-100"
                       />
                     </button>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => onViewProfile?.(post.author)}
-                          className="truncate text-left text-xs font-extrabold text-slate-900 hover:text-indigo-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded"
-                        >
-                          {post.author.name}
-                        </button>
-                        {post.author.role === 'admin' && (
-                          <span className="text-[8px] font-mono font-bold bg-amber-50 text-amber-700 px-1 py-0.2 rounded border border-amber-200">
-                            Admin
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-[10px] text-slate-400 font-mono block mt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => onViewProfile?.(post.author)}
+                        className="truncate text-left text-sm font-bold text-slate-900 hover:text-indigo-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded block"
+                      >
+                        {post.author.name}
+                      </button>
+                      <span className="text-xs text-slate-500 block mt-0.5 truncate">
                         @{post.author.handle} • {new Date(post.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
                   </div>
 
-                  {canManagePost(post) && (
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => handleStartEdit(post)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer"
-                        title="Edit post"
-                      >
-                        <Pencil size={13} />
-                      </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {post.author.role === 'admin' && (
+                      <span className="text-[10px] font-bold tracking-wide bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full border border-indigo-100">
+                        ADMIN BROADCAST
+                      </span>
+                    )}
 
-                      <button
-                        type="button"
-                        onClick={() => handleDeletePost(post.id)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50/50 transition-colors cursor-pointer"
-                        title="Remove post"
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    </div>
-                  )}
+                    {canManagePost(post) && (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleStartEdit(post)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer"
+                          title="Edit post"
+                        >
+                          <Pencil size={13} />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePost(post.id)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50/50 transition-colors cursor-pointer"
+                          title="Remove post"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {postActionError?.postId === post.id && (

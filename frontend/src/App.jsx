@@ -1171,6 +1171,7 @@ export default function App() {
             activeTab={activeTab}
             setActiveTab={setActiveTab}
             noticeCount={noticeCount}
+            notices={notices}
             messagesOpen={isMessagesOpen}
             onOpenMessages={handleOpenMessages}
           />
@@ -1280,7 +1281,7 @@ export default function App() {
           )}
           </main>
 
-          <div className="hidden md:block md:w-64 lg:w-72 xl:w-96 2xl:w-[28rem] bg-slate-50 shrink-0">
+          <div className="hidden md:block md:w-64 lg:w-72 xl:w-[300px] bg-slate-50 shrink-0">
             <RightSidebar
               currentUser={currentUser}
               users={users}
@@ -1289,6 +1290,7 @@ export default function App() {
               onFollow={handleFollowUser}
               urgentNotices={urgentNotices}
               onStartDirectMessage={handleStartDirectMessage}
+              setActiveTab={setActiveTab}
             />
           </div>
           <MessagesDrawer
