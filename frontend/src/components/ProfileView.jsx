@@ -88,6 +88,9 @@ export default function ProfileView({
   onEditPost,
   onDeletePost,
   onNavigateTab,
+  onConnect,
+  onFollow,
+  onStartDirectMessage,
 }) {
   const currentUser = viewedUser || signedInUser;
   const currentUserId = currentUser.id || currentUser._id;
@@ -385,17 +388,48 @@ export default function ProfileView({
             >
               Overview
             </button>
-            {isOwnProfile && <button
-              onClick={() => setActiveSubTab("edit")}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold tracking-tight transition-all cursor-pointer ${
-                activeSubTab === "edit"
-                  ? "bg-white/15 text-white backdrop-blur-sm border border-white/10"
-                  : "text-slate-300 hover:text-white hover:bg-white/5"
-              }`}
-              id="profile-btn-edit"
-            >
-              Edit Card
-            </button>}
+            {isOwnProfile ? (
+              <button
+                onClick={() => setActiveSubTab("edit")}
+                className={`px-4 py-2 rounded-xl text-xs font-semibold tracking-tight transition-all cursor-pointer ${
+                  activeSubTab === "edit"
+                    ? "bg-white/15 text-white backdrop-blur-sm border border-white/10"
+                    : "text-slate-300 hover:text-white hover:bg-white/5"
+                }`}
+                id="profile-btn-edit"
+              >
+                Edit Card
+              </button>
+            ) : (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onFollow?.(currentUserId)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    currentUser.following
+                      ? "bg-emerald-500/20 text-emerald-100 border border-emerald-300/30"
+                      : "bg-indigo-600 text-white hover:bg-indigo-500"
+                  }`}
+                >
+                  {currentUser.following ? "Following" : "Follow"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onConnect?.(currentUserId)}
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 text-white hover:bg-white/20 border border-white/15 transition-all cursor-pointer"
+                >
+                  {currentUser.connected ? "Connected" : "Connect"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onStartDirectMessage?.(currentUser)}
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 text-white hover:bg-white/20 border border-white/15 transition-all cursor-pointer inline-flex items-center gap-1.5"
+                >
+                  <MessageSquare size={12} />
+                  <span>Message</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -426,7 +460,7 @@ export default function ProfileView({
                 )}
                 <div className="flex items-center gap-2">
                   <Calendar size={12} className="text-slate-400" />
-                  <span>Joined Semester: </span>
+                  <span>Joined Semester: {currentUser.joinedSemester || "Not set"}</span>
                 </div>
               </div>
             </div>
@@ -488,29 +522,6 @@ export default function ProfileView({
                     Resource Moderation
                   </li>
                 </ul>
-              </div>
-            )}
-
-            {isOwnProfile && (
-              <div className="rounded-3xl border border-rose-200 bg-rose-50/60 p-5 shadow-sm">
-                <h3 className="text-xs font-display font-bold uppercase tracking-wider text-rose-800">
-                  Account management
-                </h3>
-                <p className="mt-2 text-[11px] leading-relaxed text-slate-600">
-                  Permanently delete your account and its posts, uploads, messages, and other content.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDeletePassword("");
-                    setDeleteError("");
-                    setIsDeleteDialogOpen(true);
-                  }}
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white"
-                >
-                  <Trash2 size={13} />
-                  Delete account
-                </button>
               </div>
             )}
           </div>
@@ -1118,6 +1129,27 @@ export default function ProfileView({
               </button>
             </div>
           </form>
+
+          <div className="mt-8 rounded-2xl border border-rose-200 bg-rose-50/60 p-5">
+            <h3 className="text-xs font-display font-bold uppercase tracking-wider text-rose-800">
+              Account management
+            </h3>
+            <p className="mt-2 text-[11px] leading-relaxed text-slate-600">
+              Permanently delete your account and its posts, uploads, messages, and other content.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setDeletePassword("");
+                setDeleteError("");
+                setIsDeleteDialogOpen(true);
+              }}
+              className="mt-4 inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white cursor-pointer"
+            >
+              <Trash2 size={13} />
+              Delete account
+            </button>
+          </div>
         </div>
       ) : null}
 

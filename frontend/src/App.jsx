@@ -1284,6 +1284,9 @@ export default function App() {
               onEditPost={handleEditPost}
               onDeletePost={handleDeletePost}
               onNavigateTab={setActiveTab}
+              onConnect={handleConnectWithUser}
+              onFollow={handleFollowUser}
+              onStartDirectMessage={handleStartDirectMessage}
             />
           )}
           </main>
