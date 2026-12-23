@@ -4,7 +4,6 @@
  */
 import React, { useState } from 'react';
 import { Bell, Home, Shield, Sparkles, LogOut, Search, X, Users, UserPlus, Sun, Moon } from 'lucide-react';
-import logo from '../assets/ConnectSphere.png';
 import { useTheme } from '../context/ThemeContext';
 
 export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout, unreadNotificationsCount }) {
@@ -28,11 +27,8 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
         title="ConnectSphere Home"
         id="navbar-brand-btn"
       >
-        <img
-          src={logo}
-          alt="ConnectSphere Logo"
-          className="w-9 h-9 rounded-full object-contain shrink-0 group-hover:scale-105 transition-transform"
-        />
+        <span aria-hidden= "true"
+              className='w-7 h-7 rounded-lg bg-gradient-to-br from-green-500 to-purple-500 text-white font-bold text-sm flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform'> C </span>
         <span className="font-display font-black text-slate-800 tracking-tight text-base leading-none group-hover:text-indigo-700 transition-colors">
           ConnectSphere
         </span>
