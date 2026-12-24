@@ -198,7 +198,7 @@ export default function LoginView({ verificationNotice }) {
         className={`absolute right-4 top-4 z-20 inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold shadow-sm backdrop-blur transition-colors ${
           isDark
             ? 'border-slate-700 bg-slate-900/90 text-slate-200 hover:bg-slate-800'
-            : 'border-slate-200 bg-white/90 text-slate-700 hover:bg-white'
+            : 'border-slate-300 bg-white/95 text-slate-700 shadow-md hover:bg-white'
         }`}
         title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
         aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
