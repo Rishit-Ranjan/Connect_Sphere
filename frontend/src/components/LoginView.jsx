@@ -456,7 +456,7 @@ export default function LoginView({ verificationNotice }) {
                   className="w-full mt-6 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:from-indigo-400 disabled:to-violet-400 text-white text-sm font-semibold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-indigo-600/20 hover:shadow-indigo-600/30 cursor-pointer"
                 >
                   <ArrowRight size={14} />
-                  {isSubmitting ? 'Signing In...' : 'Sign In & Sync'}
+                  {isSubmitting ? 'Signing In...' : 'Sign In'}
                 </button>
 
                 <div className="pt-1">
