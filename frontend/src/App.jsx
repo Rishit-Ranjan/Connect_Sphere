@@ -12,6 +12,7 @@ import NoticesView from './components/NoticesView';
 import ResourcesView from './components/ResourcesView';
 import RoomsView from './components/RoomsView';
 import MessagesView from './components/MessagesView';
+import MessagesDrawer from './components/MessagesDrawer';
 import AdminDashboard from './components/AdminDashboard';
 import LoginView from './components/LoginView';
 import ProfileView from './components/ProfileView';
@@ -35,6 +36,8 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('feed');
   const [viewedProfileUser, setViewedProfileUser] = useState(null);
   const [selectedRecipient, setSelectedRecipient] = useState(null);
+  const [isMessageDrawerOpen, setIsMessageDrawerOpen] = useState(false);
+  const messageLauncherRef = useRef(null);
   const [selectedRoomId, setSelectedRoomId] = useState('');
   // Private rooms the user has unlocked with a password (persisted per browser).
   const [unlockedRoomIds, setUnlockedRoomIds] = useState(() => {
@@ -805,7 +808,7 @@ export default function App() {
 
   const handleStartDirectMessage = (recipient) => {
     setSelectedRecipient(recipient);
-    setActiveTab('messages');
+    setIsMessageDrawerOpen(true);
   };
 
   const handleOpenMessages = () => {
@@ -1308,6 +1311,17 @@ export default function App() {
           </div>
         </div>
       </div>
+      <MessagesDrawer
+        isOpen={isMessageDrawerOpen}
+        onClose={() => setIsMessageDrawerOpen(false)}
+        returnFocusRef={messageLauncherRef}
+        currentUser={currentUser}
+        users={users}
+        directMessages={directMessages}
+        onSendDirectMessage={handleSendDirectMessage}
+        selectedRecipient={selectedRecipient}
+        setSelectedRecipient={setSelectedRecipient}
+      />
       <Chatbot />
     </>
   );
