@@ -527,9 +527,9 @@ export default function ProfileView({
           </div>
 
           {/* Right Columns - Achievements & Contributions (2/3 Width) */}
-          <div className="space-y-6 md:col-span-2">
+          <div className="flex flex-col gap-6 md:col-span-2">
             {/* Bento statistics grid */}
-            <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm">
+            <div className="order-2 bg-white border border-slate-200 rounded-3xl p-5 shadow-sm">
               <h3 className="text-xs font-display font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5 mb-4">
                 <TrendingUp size={13} className="text-indigo-600" />
                 Engagement Overview
@@ -581,7 +581,7 @@ export default function ProfileView({
             </div>
 
             {/* Recent Contributions Tab */}
-            <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
+            <div className="order-3 bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-display font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
                   <Activity size={13} className="text-indigo-600" />
@@ -862,7 +862,7 @@ export default function ProfileView({
             </div>
 
             {/* Placement & Academic Snapshot */}
-            <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
+            <div className="order-1 bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-xs font-display font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
                   <GraduationCap size={14} className="text-indigo-600" />
