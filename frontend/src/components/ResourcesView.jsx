@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React, { useState } from 'react';
-import { Search, Trash2, FileText, Upload, FolderOpen, Filter, ArrowDownToLine, Loader2 } from 'lucide-react';
+import { Search, Trash2, FileText, Upload, FolderOpen, Filter, ArrowDownToLine, Loader2, Eye } from 'lucide-react';
 export default function ResourcesView({ currentUser, resources, onAddResource, onDeleteResource, onDownloadResource }) {
     const [searchText, setSearchText] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('All');
@@ -170,21 +170,29 @@ export default function ResourcesView({ currentUser, resources, onAddResource, o
         {filteredResources.length > 0 ? (filteredResources.map((res) => {
             const isUploader = currentUser.name === res.uploadedBy;
             const canDelete = isUploader || currentUser.role === 'admin';
-            return (<div key={res.id} className="bg-white border border-slate-200 hover:border-indigo-200 rounded-3xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+            const extension = (res.fileType || '').toLowerCase();
+            const tileColor = extension.includes('pdf') ? 'bg-rose-50 text-rose-600 border-rose-100' : extension.includes('ppt') ? 'bg-orange-50 text-orange-600 border-orange-100' : extension.includes('doc') ? 'bg-blue-50 text-blue-600 border-blue-100' : extension.includes('zip') ? 'bg-violet-50 text-violet-600 border-violet-100' : 'bg-slate-50 text-indigo-600 border-slate-200';
+            const canPreview = extension.includes('pdf') || extension.includes('png') || extension.includes('jpg') || extension.includes('jpeg');
+            return (<div key={res.id} className="bg-white border border-slate-200 hover:border-indigo-200 rounded-2xl p-3.5 shadow-sm hover:shadow-md transition-all flex items-center gap-3 min-w-0">
+                <div className={`w-11 h-11 rounded-xl border flex flex-col items-center justify-center shrink-0 ${tileColor}`}>
+                  <FileText size={16} />
+                  <span className="text-[8px] font-mono font-black uppercase leading-none mt-0.5">{res.fileType}</span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-display font-extrabold text-slate-900 text-xs truncate">{res.title}</h3>
+                  <p className="text-[10px] text-slate-500 mt-0.5 truncate">{res.description}</p>
+                  <p className="text-[9px] text-slate-400 mt-1 truncate">{res.category} · Uploaded by {res.uploadedBy} · {res.fileSize}</p>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  {canPreview && <button type="button" onClick={() => downloadResource(res)} disabled={!res.fileAvailable || downloadingId === res.id} className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:border-indigo-200 hover:text-indigo-600 disabled:opacity-40" title="Preview"><Eye size={13} /></button>}
+                  <button type="button" onClick={() => downloadResource(res)} disabled={!res.fileAvailable || downloadingId === res.id} className="rounded-lg bg-indigo-600 p-2 text-white hover:bg-indigo-700 disabled:bg-slate-300" title="Download">
+                    {downloadingId === res.id ? <Loader2 size={13} className="animate-spin"/> : <ArrowDownToLine size={13}/>} 
+                  </button>
+                  {canDelete && <button type="button" onClick={() => onDeleteResource(res.id)} className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600" title="Delete material"><Trash2 size={13}/></button>}
+                </div>
+              </div>);
+                /*
                 <div>
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="flex items-center gap-2">
-                      <div className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col items-center justify-center shrink-0">
-                        <span className="text-[9px] font-mono font-black text-indigo-600 leading-none">
-                          {res.fileType}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-[9px] font-mono font-bold bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded border border-indigo-100 uppercase">
-                          {res.category}
-                        </span>
-                      </div>
-                    </div>
 
                     {canDelete && (<button onClick={() => onDeleteResource(res.id)} className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50/50 transition-colors shrink-0 cursor-pointer" title="Delete material">
                         <Trash2 size={13}/>
@@ -214,7 +222,7 @@ export default function ResourcesView({ currentUser, resources, onAddResource, o
                     <span>{res.fileAvailable ? (downloadingId === res.id ? 'Downloading...' : 'Download') : 'Unavailable'}</span>
                   </button>
                 </div>
-              </div>);
+              </div>*/
         })) : (<div className="col-span-1 md:col-span-2 text-center py-16 border border-slate-200 rounded-3xl bg-white">
             <FolderOpen size={24} className="mx-auto text-slate-300 mb-2"/>
             <p className="text-xs text-slate-400 font-medium">No materials correspond to your filters. Upload some papers!</p>
