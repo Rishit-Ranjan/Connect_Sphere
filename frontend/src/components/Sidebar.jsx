@@ -53,7 +53,7 @@ export default function Sidebar({
 
   return (
     <aside
-      className="w-full md:w-[20%] bg-slate-50 md:h-full font-sans z-30 shrink-0 select-none overflow-y-auto p-3.5 space-y-3"
+      className="w-full md:w-[20%] bg-[#171633] md:h-full font-sans z-30 shrink-0 select-none overflow-y-auto p-3.5 space-y-3 text-white"
       id="sidebar-container"
     >
       {/* Navigation Cards */}
@@ -66,10 +66,10 @@ export default function Sidebar({
           <button
             key={item.id}
             onClick={handleClick}
-            className={`w-full text-left bg-white rounded-2xl p-4 shadow-[0_1px_4px_rgba(15,23,42,0.04)] transition-all cursor-pointer group hover:shadow-md ${
+            className={`w-full text-left bg-[#241b4d] border border-white/10 rounded-2xl p-4 shadow-[0_1px_4px_rgba(0,0,0,0.16)] transition-all cursor-pointer group hover:shadow-md hover:bg-[#2b2258] ${
               isActive
-                ? 'ring-2 ring-indigo-200 bg-indigo-50/20'
-                : 'hover:bg-white'
+                ? 'ring-2 ring-[#8175f0] bg-[#5b4be7] border-[#8175f0]'
+                : ''
             }`}
             title={item.label}
             id={`sidebar-tab-${item.id}`}
@@ -78,8 +78,8 @@ export default function Sidebar({
               <span
                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                   isActive
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-indigo-50/70 text-indigo-600 group-hover:bg-indigo-100/80'
+                    ? 'bg-[#5b4be7] text-white'
+                    : 'bg-white/10 text-[#d8d3ff] group-hover:bg-white/15'
                 }`}
               >
                 <IconComponent size={18} />
@@ -87,16 +87,16 @@ export default function Sidebar({
               <div className="min-w-0 flex-1">
                 <span
                   className={`block text-sm font-bold tracking-tight leading-snug ${
-                    isActive ? 'text-indigo-700' : 'text-slate-900'
+                    isActive ? 'text-white' : 'text-white'
                   }`}
                 >
                   {item.label}
                 </span>
-                <p className="text-xs text-slate-500 leading-relaxed mt-0.5">
+                <p className="text-xs text-[#c4bee3] leading-relaxed mt-0.5">
                   {item.description}
                 </p>
                 {item.badge > 0 && (
-                  <span className="inline-block mt-2 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 leading-none">
+                  <span className="inline-block mt-2 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-white border border-white/15 leading-none">
                     {item.badge} NEW
                   </span>
                 )}
@@ -107,9 +107,9 @@ export default function Sidebar({
       })}
 
       {/* Recent / Upcoming Notices Section */}
-      <div className="bg-white rounded-2xl p-4 shadow-[0_1px_4px_rgba(15,23,42,0.04)]">
+      <div className="bg-[#241b4d] border border-white/10 rounded-2xl p-4 shadow-[0_1px_4px_rgba(0,0,0,0.16)]">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="font-display font-bold text-slate-900 text-sm tracking-tight">
+          <h3 className="font-display font-bold text-white text-sm tracking-tight">
             Upcoming Notices & Placements
           </h3>
         </div>
@@ -121,14 +121,14 @@ export default function Sidebar({
                 key={notice.id}
                 type="button"
                 onClick={() => setActiveTab('notices')}
-                className="w-full text-left flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50/60 transition-colors cursor-pointer"
+                className="w-full text-left flex items-start gap-2.5 p-2.5 rounded-xl bg-white/5 hover:bg-white/10 transition-colors cursor-pointer"
               >
-                <Calendar size={14} className="text-indigo-600 shrink-0 mt-0.5" />
+                <Calendar size={14} className="text-[#d8d3ff] shrink-0 mt-0.5" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-slate-800 leading-snug line-clamp-2">
+                  <p className="text-xs font-semibold text-white leading-snug line-clamp-2">
                     {notice.title}
                   </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+                  <p className="text-[11px] text-[#c4bee3] mt-0.5 truncate">
                     {notice.category || 'General'}
                     {notice.createdAt
                       ? ` • ${new Date(notice.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}`
@@ -139,7 +139,7 @@ export default function Sidebar({
             ))}
           </div>
         ) : (
-          <p className="text-xs text-slate-400 py-3 text-center bg-slate-50 rounded-xl">
+          <p className="text-xs text-[#c4bee3] py-3 text-center bg-white/5 rounded-xl">
             No upcoming notices yet.
           </p>
         )}
