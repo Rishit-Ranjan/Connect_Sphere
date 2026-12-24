@@ -571,7 +571,7 @@ export default function LoginView({ verificationNotice }) {
 
                   <div>
                     <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                      Username *(Handle)
+                      Username (Handle) *
                     </label>
                     <input
                       type="text"
@@ -734,12 +734,12 @@ export default function LoginView({ verificationNotice }) {
 
                 <div className="space-y-2">
                   <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                    Emp ID *
+                      Admin ID *
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="Enter your employee ID"
+                    placeholder="Enter your admin ID"
                     value={empId}
                     onChange={(e) => {
                       setEmpId(e.target.value);
