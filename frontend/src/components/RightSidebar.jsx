@@ -13,6 +13,7 @@ export default function RightSidebar({
   onFollow,
   urgentNotices,
   onStartDirectMessage,
+  onViewProfile,
   setActiveTab,
   activeTab
 }) {
@@ -197,10 +198,12 @@ export default function RightSidebar({
         {onlineUsers.length > 0 ? (
           <div className="space-y-2.5 max-h-[280px] overflow-y-auto pr-1">
             {onlineUsers.map((user) => (
-              <div
+              <button
                 key={user.id}
+                type="button"
                 className="flex items-center justify-between gap-2 group cursor-pointer p-1.5 rounded-xl hover:bg-slate-50 transition-colors"
-                onClick={() => onStartDirectMessage(user)}
+                onClick={() => onViewProfile?.(user)}
+                aria-label={`View ${user.name}'s profile`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <img
@@ -218,7 +221,7 @@ export default function RightSidebar({
                 </div>
 
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0 mr-1" />
-              </div>
+              </button>
             ))}
           </div>
         ) : (

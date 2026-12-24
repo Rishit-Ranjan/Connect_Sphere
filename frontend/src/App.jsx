@@ -1301,6 +1301,7 @@ export default function App() {
               onFollow={handleFollowUser}
               urgentNotices={urgentNotices}
               onStartDirectMessage={handleStartDirectMessage}
+              onViewProfile={handleViewProfile}
               setActiveTab={setActiveTab}
               activeTab={activeTab}
             />
