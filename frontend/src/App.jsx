@@ -1154,6 +1154,8 @@ export default function App() {
           setActiveTab={handleNavbarTabChange}
           onLogout={handleLogout}
           unreadNotificationsCount={unreadNotificationsCount}
+          notifications={notifications}
+          onNotificationClick={handleNotificationClick}
         />
 
         <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">

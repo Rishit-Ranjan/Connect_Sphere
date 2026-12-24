@@ -2,19 +2,35 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Bell, Home, Shield, LogOut, Search, X, Users, UserPlus, Sun, Moon, MessageSquare } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
-export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout, unreadNotificationsCount }) {
+export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout, unreadNotificationsCount, notifications = [], onNotificationClick }) {
   const { isDark, toggleTheme } = useTheme();
   const [searchQuery, setSearchQuery] = useState('');
+  const [showNotifications, setShowNotifications] = useState(false);
   const isHomeActive = activeTab === 'feed';
   const isRoomsActive = activeTab === 'rooms';
   const isProfileActive = activeTab === 'profile';
   const isNotificationsActive = activeTab === 'notifications';
   const isNetworkActive = activeTab === 'network';
   const isMessagesActive = activeTab === 'messages';
+
+  useEffect(() => {
+    const close = (event) => {
+      if (!event.target.closest('#navbar-notifications-wrap')) setShowNotifications(false);
+    };
+    document.addEventListener('click', close);
+    return () => document.removeEventListener('click', close);
+  }, []);
+
+  const today = new Date().toDateString();
+  const groupedNotifications = {
+    Today: notifications.filter((item) => item.createdAt && new Date(item.createdAt).toDateString() === today).slice(0, 5),
+    Earlier: notifications.filter((item) => !item.createdAt || new Date(item.createdAt).toDateString() !== today).slice(0, 5)
+  };
+  const dotColor = (type) => type === 'notice' ? 'bg-violet-500' : type === 'like' || type === 'comment' ? 'bg-blue-500' : 'bg-emerald-500';
 
   return (
     <header
@@ -131,9 +147,10 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
           )}
         </button>
 
+        <div id="navbar-notifications-wrap" className="relative">
         <button
           type="button"
-          onClick={() => setActiveTab('notifications')}
+          onClick={() => setShowNotifications((open) => !open)}
           aria-label={`Notifications${unreadNotificationsCount > 0 ? `, ${unreadNotificationsCount} unread` : ''}`}
           aria-current={isNotificationsActive ? 'page' : undefined}
           className={`relative flex flex-col items-center justify-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
@@ -157,6 +174,30 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
             <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-indigo-600" />
           )}
         </button>
+        {showNotifications && (
+          <div className="absolute right-0 top-12 z-50 w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+              <h3 className="text-sm font-bold text-slate-900">Notifications</h3>
+              <button type="button" onClick={() => { setShowNotifications(false); setActiveTab('notifications'); }} className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800">View all</button>
+            </div>
+            <div className="max-h-96 overflow-y-auto px-2 py-2">
+              {Object.entries(groupedNotifications).map(([group, items]) => items.length > 0 && (
+                <section key={group}>
+                  <p className="px-2 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">{group}</p>
+                  {items.map((item) => (
+                    <button key={item.id} type="button" onClick={() => { setShowNotifications(false); onNotificationClick?.(item); }} className="flex w-full items-start gap-2.5 rounded-xl px-2 py-2 text-left hover:bg-slate-50">
+                      <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${dotColor(item.type)}`} />
+                      <span className="min-w-0 flex-1 text-xs text-slate-700"><strong className="font-semibold text-slate-900">{item.actor}</strong> {item.text}<span className="mt-0.5 block text-[10px] text-slate-400">{item.time}</span></span>
+                      {item.unread && <span className="mt-1 h-1.5 w-1.5 rounded-full bg-indigo-600" />}
+                    </button>
+                  ))}
+                </section>
+              ))}
+              {notifications.length === 0 && <p className="px-3 py-8 text-center text-xs text-slate-400">No notifications yet.</p>}
+            </div>
+          </div>
+        )}
+        </div>
 
         <button
           onClick={() => setActiveTab('rooms')}
