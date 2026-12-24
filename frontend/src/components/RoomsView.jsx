@@ -4,7 +4,7 @@
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Send, Users, Hash, Sparkles, Plus, Globe, Lock, Eye, EyeOff, Trash2, X, Search, BookOpen, MessageCircle } from 'lucide-react';
+import { Send, Users, Hash, Sparkles, Plus, Globe, Lock, Eye, EyeOff, Trash2, X, Search, BookOpen, MessageCircle, Paperclip } from 'lucide-react';
 
 export default function RoomsView({
   currentUser,
@@ -20,6 +20,7 @@ export default function RoomsView({
   setSelectedRoomId
 }) {
   const [typedMessage, setTypedMessage] = useState('');
+  const [roomAttachment, setRoomAttachment] = useState(null);
   const [showCreateRoom, setShowCreateRoom] = useState(false);
   const [roomName, setRoomName] = useState('');
   const [roomDescription, setRoomDescription] = useState('');
@@ -152,10 +153,11 @@ export default function RoomsView({
 
   const handleSendMessage = (e) => {
     e.preventDefault();
-    if (!typedMessage.trim() || !selectedRoomId) return;
+    if ((!typedMessage.trim() && !roomAttachment) || !selectedRoomId) return;
 
-    onAddRoomMessage(selectedRoomId, typedMessage);
+    onAddRoomMessage(selectedRoomId, typedMessage, roomAttachment);
     setTypedMessage('');
+    setRoomAttachment(null);
   };
 
   useEffect(() => {
@@ -708,6 +710,11 @@ export default function RoomsView({
                           }`}
                         >
                           {msg.text}
+                          {msg.attachment && (
+                            msg.attachment.mimeType?.startsWith('image/')
+                              ? <img src={msg.attachment.url} alt={msg.attachment.filename} className="mt-2 max-w-full rounded-lg" />
+                              : <a href={msg.attachment.url} target="_blank" rel="noreferrer" className="mt-2 block underline">{msg.attachment.filename}</a>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -724,6 +731,10 @@ export default function RoomsView({
 
             <div className="p-4 bg-white border-t border-slate-100 shrink-0">
               <form onSubmit={handleSendMessage} className="flex gap-2">
+                <label className="p-2.5 rounded-xl bg-slate-100 text-slate-500 hover:text-indigo-600 cursor-pointer shrink-0" title="Attach an image or file">
+                  <Paperclip size={14} />
+                  <input type="file" className="hidden" onChange={(e) => setRoomAttachment(e.target.files?.[0] || null)} disabled={!isSelectedUnlocked} />
+                </label>
                 <input
                   type="text"
                   placeholder={isSelectedUnlocked ? `Send a message to #${selectedRoom?.name || 'room'}...` : 'Unlock this room to send messages...'}
@@ -734,7 +745,7 @@ export default function RoomsView({
                 />
                 <button
                   type="submit"
-                  disabled={!typedMessage.trim() || !isSelectedUnlocked}
+                  disabled={(!typedMessage.trim() && !roomAttachment) || !isSelectedUnlocked}
                   className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-45 text-white p-2.5 rounded-xl flex items-center justify-center cursor-pointer transition-all shadow-sm shrink-0"
                 >
                   <Send size={14} />

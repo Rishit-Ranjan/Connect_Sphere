@@ -746,17 +746,14 @@ export default function App() {
     }
   };
 
-  const handleAddRoomMessage = async (roomId, messageText) => {
+  const handleAddRoomMessage = async (roomId, messageText, attachment) => {
     try {
       const token = getAuthToken();
 
       const res = await fetch(`${API_URL}/rooms/${roomId}/messages`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({ text: messageText })
+        headers: { ...(attachment ? {} : { 'Content-Type': 'application/json' }), Authorization: `Bearer ${token}` },
+        body: attachment ? (() => { const body = new FormData(); body.append('text', messageText); body.append('attachment', attachment); return body; })() : JSON.stringify({ text: messageText })
       });
 
       const data = await res.json();

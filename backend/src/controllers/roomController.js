@@ -2,6 +2,8 @@
 import pkg from 'bcryptjs';
 import Room from '../models/Room.js';
 import RoomMessage from '../models/RoomMessage.js';
+import { join } from 'path';
+import { MESSAGE_MEDIA_DIR } from '../config/uploads.js';
 
 const { hash, compare } = pkg;
 
@@ -133,6 +135,7 @@ const getRoomMessages = async (req, res, next) => {
       roomId: msg.roomId,
       sender: msg.sender,
       text: msg.text,
+      attachment: msg.attachment?.filename ? { url: `/api/rooms/${roomId}/messages/${msg._id}/media`, filename: msg.attachment.originalName, mimeType: msg.attachment.mimeType, size: msg.attachment.size } : null,
       createdAt: msg.createdAt
     }));
 
@@ -147,8 +150,8 @@ const createRoomMessage = async (req, res, next) => {
     const { roomId } = req.params;
     const { text } = req.body;
 
-    if (!text || !text.trim()) {
-      return res.status(400).json({ message: 'Message text is required.' });
+    if ((!text || !text.trim()) && !req.file) {
+      return res.status(400).json({ message: 'Message text or an attachment is required.' });
     }
 
     const room = await Room.findById(roomId);
@@ -160,7 +163,8 @@ const createRoomMessage = async (req, res, next) => {
     const message = await RoomMessage.create({
       roomId,
       sender: req.user._id,
-      text: text.trim()
+      text: typeof text === 'string' ? text.trim() : '',
+      ...(req.file ? { attachment: { filename: req.file.filename, originalName: req.file.originalname, mimeType: req.file.mimetype, size: req.file.size } } : {})
     });
 
     const populatedMessage = await RoomMessage.findById(message._id)
@@ -171,11 +175,20 @@ const createRoomMessage = async (req, res, next) => {
       roomId: populatedMessage.roomId,
       sender: populatedMessage.sender,
       text: populatedMessage.text,
+      attachment: populatedMessage.attachment?.filename ? { url: `/api/rooms/${roomId}/messages/${populatedMessage._id}/media`, filename: populatedMessage.attachment.originalName, mimeType: populatedMessage.attachment.mimeType, size: populatedMessage.attachment.size } : null,
       createdAt: populatedMessage.createdAt
     });
   } catch (error) {
     next(error);
   }
+};
+
+const getRoomMessageMedia = async (req, res, next) => {
+  try {
+    const message = await RoomMessage.findById(req.params.messageId);
+    if (!message?.attachment?.filename) return res.status(404).json({ message: 'Attachment not found.' });
+    res.sendFile(join(MESSAGE_MEDIA_DIR, message.attachment.filename));
+  } catch (error) { next(error); }
 };
 
 export default {
@@ -184,5 +197,6 @@ export default {
   verifyRoomPassword,
   deleteRoom,
   getRoomMessages,
-  createRoomMessage
+  createRoomMessage,
+  getRoomMessageMedia
 };
