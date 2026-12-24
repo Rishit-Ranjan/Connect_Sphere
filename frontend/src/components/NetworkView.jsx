@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React, { useMemo, useState } from 'react';
-import { MessageCircle, Search, UserPlus, Users, UserRoundCheck, UserRoundMinus } from 'lucide-react';
+import { MessageCircle, Search, UserPlus, Users, UserRoundCheck, UserRoundMinus, UserRoundPlus } from 'lucide-react';
 
 const getUserId = (user) => String(user.id || user._id || '');
 
@@ -161,7 +161,7 @@ export default function NetworkView({
                 <p className="text-xs text-slate-600 leading-relaxed mt-3 line-clamp-2">{user.bio}</p>
               )}
 
-              <div className="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100">
+              <div className="flex items-center gap-1 mt-4 pt-3 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => onFollow(user.id)}
@@ -183,7 +183,7 @@ export default function NetworkView({
                       : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-200 hover:text-indigo-700'
                   }`}
                 >
-                  {user.connected ? <UserRoundCheck size={13} /> : <UserPlus size={13} />}
+                  {user.connected ? <UserRoundCheck size={13} /> : <UserRoundPlus size={13} />}
                   {user.connected ? 'Contact added' : 'Add contact'}
                 </button>
                 <button
