@@ -19,6 +19,7 @@ export default function LoginView({ verificationNotice }) {
   const [newRegNo, setNewRegNo] = useState('');
   const [signupMethod, setSignupMethod] = useState('registrationNumber');
   const [department, setDepartment] = useState('');
+  const [campusRole, setCampusRole] = useState('student');
   const [bio, setBio] = useState('');
   const [password, setPassword] = useState('');
 
@@ -625,6 +626,34 @@ export default function LoginView({ verificationNotice }) {
                       className="w-full text-xs px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 transition-colors"
                     />
                   </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                      Campus Role
+                    </label>
+                    <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+                      {[
+                        ['student', 'Student'],
+                        ['admin', 'Admin']
+                      ].map(([value, label]) => (
+                        <button
+                          key={value}
+                          type="button"
+                          onClick={() => setCampusRole(value)}
+                          aria-pressed={campusRole === value}
+                          className={`rounded-lg py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                            campusRole === value
+                              ? 'bg-white text-indigo-700 shadow-sm'
+                              : 'text-slate-500 hover:text-indigo-600'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div>
                   <div>
                     <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                       Password *
