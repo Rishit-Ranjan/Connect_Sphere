@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React, { useEffect, useRef } from 'react';
-import { MessageSquare, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import MessagesView from './MessagesView';
 
 export default function MessagesDrawer({
@@ -50,24 +50,18 @@ export default function MessagesDrawer({
       <section
         role="dialog"
         aria-modal={isOpen}
-        aria-labelledby="messages-drawer-title"
-        className={`messages-drawer-panel ${isOpen ? 'is-open' : ''}`}
+        aria-label="Messages"
+        className={`messages-drawer-panel relative ${isOpen ? 'is-open' : ''}`}
       >
-        <header className="h-14 shrink-0 flex items-center justify-between px-4 border-b border-slate-200 bg-white">
-          <h2 id="messages-drawer-title" className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <MessageSquare size={16} className="text-indigo-600" />
-            Messages
-          </h2>
-          <button
-            ref={closeButtonRef}
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
-            aria-label="Close messages"
-          >
-            <X size={17} />
-          </button>
-        </header>
+        <button
+          ref={closeButtonRef}
+          type="button"
+          onClick={onClose}
+          className="absolute right-3 top-3 z-20 rounded-lg bg-white/90 p-2 text-slate-500 shadow-sm ring-1 ring-slate-200 transition-colors hover:text-slate-900 hover:bg-white cursor-pointer"
+          aria-label="Close messages"
+        >
+          <X size={17} />
+        </button>
         <MessagesView
           currentUser={currentUser}
           users={users}
