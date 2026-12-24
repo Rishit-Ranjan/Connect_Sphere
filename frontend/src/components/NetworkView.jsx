@@ -184,7 +184,7 @@ export default function NetworkView({
                   }`}
                 >
                   {user.connected ? <UserRoundCheck size={13} /> : <UserRoundPlus size={13} />}
-                  {user.connected ? 'Contact added' : 'Add contact'}
+                  {user.connected ? 'Connected' : 'Connect'}
                 </button>
                 <button
                   type="button"
