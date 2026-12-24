@@ -674,19 +674,6 @@ export default function LoginView({ verificationNotice }) {
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                    Campus Bio
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Coffee addict, studying algorithms..."
-                    value={bio}
-                    onChange={(e) => setBio(e.target.value)}
-                    className="w-full text-xs px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 transition-colors"
-                  />
-                </div>
-
                 <button
                   type="submit"
                   disabled={isSubmitting}
