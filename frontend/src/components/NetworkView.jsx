@@ -188,8 +188,9 @@ export default function NetworkView({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onStartDirectMessage(user)}
-                  className="p-2 rounded-lg border border-slate-200 text-slate-500 hover:border-indigo-200 hover:text-indigo-700 transition-colors cursor-pointer"
+                  onClick={() => user.connected && onStartDirectMessage(user)}
+                  disabled={!user.connected}
+                  className="p-2 rounded-lg border border-slate-200 text-slate-500 hover:border-indigo-200 hover:text-indigo-700 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                   title={`Message ${user.name}`}
                   aria-label={`Message ${user.name}`}
                 >

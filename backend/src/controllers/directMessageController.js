@@ -3,6 +3,7 @@ import { unlink } from 'fs/promises';
 import { basename, join } from 'path';
 import { isValidObjectId } from 'mongoose';
 import DirectMessage from '../models/DirectMessage.js';
+import User from '../models/User.js';
 import { MESSAGE_MEDIA_DIR } from '../config/uploads.js';
 
 const removeUploadedMedia = async (file) => {
@@ -54,6 +55,12 @@ const createDirectMessage = async (req, res, next) => {
     if (!receiverId) {
       await removeUploadedMedia(req.file);
       return res.status(400).json({ message: 'Receiver is required.' });
+    }
+
+    const sender = await User.findById(req.user._id).select('connections');
+    if (!sender?.connections?.some((id) => String(id) === String(receiverId))) {
+      await removeUploadedMedia(req.file);
+      return res.status(403).json({ message: 'You can message people only after connecting with them.' });
     }
 
     if (!cleanText && !req.file) {

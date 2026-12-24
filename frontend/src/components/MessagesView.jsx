@@ -93,11 +93,13 @@ export default function MessagesView({ currentUser, users, directMessages, onSen
     const recordingStreamRef = useRef(null);
     const recordingChunksRef = useRef([]);
     // Find contacts (excluding myself)
-    const contacts = users.filter((u) => String(u.id || u._id) !== String(currentUser.id || currentUser._id));
+    const contacts = users.filter((u) => String(u.id || u._id) !== String(currentUser.id || currentUser._id) && u.connected);
     // Set default recipient to first contact if none selected
     useEffect(() => {
         if (!selectedRecipient && contacts.length > 0) {
             setSelectedRecipient(contacts[0]);
+        } else if (selectedRecipient && !contacts.some((contact) => String(contact.id || contact._id) === String(selectedRecipient.id || selectedRecipient._id))) {
+            setSelectedRecipient(contacts[0] || null);
         }
     }, [contacts, selectedRecipient, setSelectedRecipient]);
     // Messages between current user and selected recipient
