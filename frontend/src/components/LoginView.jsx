@@ -676,7 +676,7 @@ export default function LoginView({ verificationNotice }) {
                     }}
                     className="font-bold text-indigo-600 hover:text-indigo-800 transition-colors cursor-pointer"
                   >
-                    sign in here
+                    Sign In here
                   </button>
                 </div>
               </form>
