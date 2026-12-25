@@ -231,6 +231,21 @@ html:not(.dark) .bg-slate-50 {
     color: #475569 !important;
   }
 
+  /* The profile pill contains white-mode text utilities, so keep its dark active state dark. */
+  .dark #navbar #navbar-profile-btn.navbar-profile-active {
+    background-color: #1e293b;
+    border-color: #475569;
+    color: #f8fafc !important;
+  }
+
+  .dark #navbar #navbar-profile-btn.navbar-profile-active .text-slate-900 {
+    color: #f8fafc !important;
+  }
+
+  .dark #navbar #navbar-profile-btn.navbar-profile-active .text-slate-500 {
+    color: #94a3b8 !important;
+  }
+
   /* Floating assistant follows the app theme. */
 .dark .chatbot-window {
   background-color: #0f172a;

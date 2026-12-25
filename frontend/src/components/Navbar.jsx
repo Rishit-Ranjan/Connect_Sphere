@@ -242,7 +242,7 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
           className={`flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full transition-all cursor-pointer border group ${
             isProfileActive
               ? isDark
-                ? 'navbar-active-item border-white'
+                ? 'navbar-active-item navbar-profile-active border-white'
                 : 'bg-indigo-50/60 border-indigo-200'
               : 'bg-white border-slate-200 hover:bg-slate-50 hover:border-slate-300'
           }`}
