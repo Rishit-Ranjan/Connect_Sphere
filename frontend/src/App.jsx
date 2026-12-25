@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import { useState, useEffect, useRef } from 'react';
+import { Home, Users, BookOpen, MessageSquare, UserCircle, X } from 'lucide-react';
 import Chatbot from './components/Chatbot';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
@@ -37,6 +38,7 @@ export default function App() {
   const [viewedProfileUser, setViewedProfileUser] = useState(null);
   const [selectedRecipient, setSelectedRecipient] = useState(null);
   const [isMessageDrawerOpen, setIsMessageDrawerOpen] = useState(false);
+  const [isMobileDiscoverOpen, setIsMobileDiscoverOpen] = useState(false);
   const messageLauncherRef = useRef(null);
   const [selectedRoomId, setSelectedRoomId] = useState('');
   // Private rooms the user has unlocked with a password (persisted per browser).
@@ -1161,7 +1163,7 @@ export default function App() {
           onNotificationClick={handleNotificationClick}
         />
 
-        <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
+        <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden pb-16 md:pb-0">
           <Sidebar
             currentUser={currentUser}
             activeTab={activeTab}
@@ -1310,6 +1312,61 @@ export default function App() {
             />
           </div>
         </div>
+        <button
+          type="button"
+          onClick={() => setIsMobileDiscoverOpen(true)}
+          className="fixed bottom-20 right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg shadow-indigo-900/20 md:hidden"
+          aria-label="Open Discover People and Online Contacts"
+        >
+          <Users size={19} />
+        </button>
+        <nav className="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-5 border-t border-slate-200 bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur md:hidden" aria-label="Mobile navigation">
+          {[
+            ['feed', Home, 'Home'],
+            ['rooms', Users, 'Rooms'],
+            ['resources', BookOpen, 'Resources'],
+            ['messages', MessageSquare, 'Messages'],
+            ['profile', UserCircle, 'Profile']
+          ].map(([tab, Icon, label]) => {
+            const active = activeTab === tab;
+            return (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => tab === 'messages' ? handleOpenMessages() : handleNavbarTabChange(tab)}
+                className={`flex min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${active ? 'text-indigo-600' : 'text-slate-500'}`}
+                aria-current={active ? 'page' : undefined}
+              >
+                <Icon size={19} strokeWidth={active ? 2.5 : 2} />
+                <span className="truncate">{label}</span>
+              </button>
+            );
+          })}
+        </nav>
+        {isMobileDiscoverOpen && (
+          <div className="fixed inset-0 z-[60] bg-slate-950/40 md:hidden" role="dialog" aria-modal="true" aria-label="Discover People and Online Contacts">
+            <div className="absolute inset-x-0 bottom-0 max-h-[82dvh] overflow-hidden rounded-t-3xl bg-slate-50 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+                <h2 className="text-sm font-bold text-slate-900">Discover & contacts</h2>
+                <button type="button" onClick={() => setIsMobileDiscoverOpen(false)} className="rounded-full p-2 text-slate-500" aria-label="Close discover drawer"><X size={18} /></button>
+              </div>
+              <div className="max-h-[calc(82dvh-4rem)] overflow-y-auto">
+                <RightSidebar
+                  currentUser={currentUser}
+                  users={users}
+                  relationshipError={relationshipError}
+                  onConnect={handleConnectWithUser}
+                  onFollow={handleFollowUser}
+                  urgentNotices={urgentNotices}
+                  onStartDirectMessage={handleStartDirectMessage}
+                  onViewProfile={handleViewProfile}
+                  setActiveTab={(tab) => { setIsMobileDiscoverOpen(false); setActiveTab(tab); }}
+                  activeTab={activeTab}
+                />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
       <MessagesDrawer
         isOpen={isMessageDrawerOpen}
