@@ -44,6 +44,7 @@ export default function Sidebar({
   }
 
   const upcomingNotices = notices.slice(0, 3);
+  const importantNotices = notices.filter((notice) => notice.isUrgent).slice(0, 3);
   const upcomingEvents = events.filter((event) => new Date(event.startAt) >= new Date()).slice(0, 3);
 
   return (
@@ -138,6 +139,31 @@ export default function Sidebar({
             No upcoming notices yet.
           </p>
         )}
+      </div>
+
+      <div className="bg-[#241b4d] border border-amber-300/20 rounded-2xl p-4 shadow-[0_1px_4px_rgba(0,0,0,0.16)]">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-display font-bold text-white text-sm tracking-tight">Important Notices</h3>
+          <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-200">Priority</span>
+        </div>
+        {importantNotices.length > 0 ? (
+          <div className="space-y-2">
+            {importantNotices.map((notice) => (
+              <button
+                key={notice.id}
+                type="button"
+                onClick={() => setActiveTab('notices')}
+                className="w-full rounded-xl border border-amber-200/10 bg-amber-300/5 p-2.5 text-left transition-colors hover:bg-amber-300/10"
+              >
+                <p className="line-clamp-2 text-xs font-semibold leading-snug text-white">{notice.title}</p>
+                <p className="mt-1 text-[11px] text-amber-100/70">{notice.category || 'General'}</p>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-xl bg-white/5 py-3 text-center text-xs text-[#c4bee3]">No important notices right now.</p>
+        )}
+        <button type="button" onClick={() => setActiveTab('notices')} className="mt-3 text-[11px] font-bold text-[#d8d3ff] hover:text-white">View all notices →</button>
       </div>
 
       <div className="bg-[#241b4d] border border-white/10 rounded-2xl p-4 shadow-[0_1px_4px_rgba(0,0,0,0.16)]">
