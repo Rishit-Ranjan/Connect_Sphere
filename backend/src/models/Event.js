@@ -15,4 +15,7 @@ const eventSchema = new Schema({
   reviewedAt: { type: Date }
 }, { timestamps: true });
 
+eventSchema.index({ status: 1, startAt: 1 });
+eventSchema.index({ createdBy: 1, createdAt: -1 });
+
 export default model('Event', eventSchema);

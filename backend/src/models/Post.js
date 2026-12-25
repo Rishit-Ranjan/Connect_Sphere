@@ -49,4 +49,6 @@ const postSchema = new Schema(
   { timestamps: true }
 );
 
+postSchema.index({ createdAt: -1 });
+
 export default model('Post', postSchema);

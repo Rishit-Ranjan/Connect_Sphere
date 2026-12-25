@@ -31,4 +31,7 @@ const noticeSchema = new Schema(
   { timestamps: true }
 );
 
+noticeSchema.index({ createdAt: -1 });
+noticeSchema.index({ isUrgent: 1, createdAt: -1 });
+
 export default model('Notice', noticeSchema);

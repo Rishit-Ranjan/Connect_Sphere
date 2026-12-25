@@ -28,4 +28,7 @@ const directMessageSchema = new Schema(
   { timestamps: true }
 );
 
+directMessageSchema.index({ senderId: 1, createdAt: 1 });
+directMessageSchema.index({ receiverId: 1, createdAt: 1 });
+
 export default model('DirectMessage', directMessageSchema);

@@ -28,4 +28,6 @@ const roomMessageSchema = new Schema(
   { timestamps: true }
 );
 
+roomMessageSchema.index({ roomId: 1, createdAt: 1 });
+
 export default model('RoomMessage', roomMessageSchema);

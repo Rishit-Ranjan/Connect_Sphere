@@ -52,4 +52,6 @@ const resourceSchema = new Schema(
   { timestamps: true }
 );
 
+resourceSchema.index({ createdAt: -1 });
+
 export default model('Resource', resourceSchema);

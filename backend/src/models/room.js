@@ -37,4 +37,6 @@ const roomSchema= new Schema(
     {timestamps: true}
 );
 
+roomSchema.index({ createdAt: 1 });
+
 export default model('Room', roomSchema);
