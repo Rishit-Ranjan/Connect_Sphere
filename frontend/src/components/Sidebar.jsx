@@ -11,6 +11,7 @@ export default function Sidebar({
   setActiveTab,
   noticeCount,
   notices = [],
+  events = [],
   messagesOpen,
   onOpenMessages
 }) {
@@ -43,6 +44,7 @@ export default function Sidebar({
   }
 
   const upcomingNotices = notices.slice(0, 3);
+  const upcomingEvents = events.filter((event) => new Date(event.startAt) >= new Date()).slice(0, 3);
 
   return (
     <aside
@@ -136,6 +138,26 @@ export default function Sidebar({
             No upcoming notices yet.
           </p>
         )}
+      </div>
+
+      <div className="bg-[#241b4d] border border-white/10 rounded-2xl p-4 shadow-[0_1px_4px_rgba(0,0,0,0.16)]">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-display font-bold text-white text-sm tracking-tight">Upcoming Events</h3>
+          <Calendar size={14} className="text-[#d8d3ff]" />
+        </div>
+        {upcomingEvents.length > 0 ? (
+          <div className="space-y-2">
+            {upcomingEvents.map((event) => (
+              <div key={event.id} className="rounded-xl bg-white/5 p-2.5">
+                <p className="text-xs font-semibold text-white line-clamp-2">{event.title}</p>
+                <p className="text-[11px] text-[#c4bee3] mt-1">
+                  {new Date(event.startAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}
+                  {event.location ? ` · ${event.location}` : ''}
+                </p>
+              </div>
+            ))}
+          </div>
+        ) : <p className="text-xs text-[#c4bee3] py-3 text-center bg-white/5 rounded-xl">No upcoming events yet.</p>}
       </div>
     </aside>
   );

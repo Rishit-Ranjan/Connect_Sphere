@@ -29,6 +29,7 @@ export default function App() {
   const [users, setUsers] = useState([]);
   const [posts, setPosts] = useState([]);
   const [notices, setNotices] = useState([]);
+  const [events, setEvents] = useState([]);
   const [resources, setResources] = useState([]);
   const [rooms, setRooms] = useState([]);
   const [roomMessages, setRoomMessages] = useState([]);
@@ -165,6 +166,14 @@ export default function App() {
     }
   };
 
+  const fetchEvents = async () => {
+    try {
+      const res = await fetch(`${API_URL}/events`, { headers: { Authorization: `Bearer ${getAuthToken()}` } });
+      if (!res.ok) throw new Error('Failed to fetch events');
+      setEvents(await res.json());
+    } catch (error) { console.error('Error fetching events:', error); }
+  };
+
   const fetchNotificationStatuses = async () => {
     try {
       const token = getAuthToken();
@@ -275,6 +284,7 @@ export default function App() {
       fetchPosts();
       fetchUsers();
       fetchNotices();
+      fetchEvents();
       fetchNotificationStatuses();
       fetchResources();
       fetchRooms();
@@ -1170,6 +1180,7 @@ export default function App() {
             setActiveTab={setActiveTab}
             noticeCount={noticeCount}
             notices={notices}
+            events={events}
             messagesOpen={activeTab === 'messages'}
             onOpenMessages={handleOpenMessages}
           />
