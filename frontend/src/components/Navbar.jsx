@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React, { useEffect, useState } from 'react';
-import { Bell, Home, Shield, LogOut, Search, X, Users, UserPlus, Sun, Moon, MessageSquare } from 'lucide-react';
+import { Bell, Home, Shield, LogOut, Search, X, Users, UserPlus, Sun, Moon, MessageSquare, Calendar } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
 export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout, unreadNotificationsCount, notifications = [], onNotificationClick }) {
@@ -16,6 +16,7 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
   const isNotificationsActive = activeTab === 'notifications';
   const isNetworkActive = activeTab === 'network';
   const isMessagesActive = activeTab === 'messages';
+  const isEventsActive = activeTab === 'events';
 
   useEffect(() => {
     const close = (event) => {
@@ -199,6 +200,11 @@ export default function Navbar({ currentUser, activeTab, setActiveTab, onLogout,
         )}
         </div>
 
+        <button
+          onClick={() => setActiveTab('events')}
+          className={`relative flex flex-col items-center justify-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all cursor-pointer ${isEventsActive ? (isDark ? 'navbar-active-item text-slate-900' : 'text-indigo-600 bg-indigo-50/70') : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100/70'}`}
+          title="Events" aria-label="Events" id="navbar-events-btn"
+        ><Calendar size={18} /><span className="hidden sm:inline text-[11px] font-semibold leading-none whitespace-nowrap">Events</span>{isEventsActive && <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-indigo-600" />}</button>
         <button
           onClick={() => setActiveTab('rooms')}
           className={`relative flex flex-col items-center justify-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all cursor-pointer ${

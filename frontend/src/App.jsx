@@ -19,6 +19,7 @@ import LoginView from './components/LoginView';
 import ProfileView from './components/ProfileView';
 import NotificationsView from './components/NotificationsView';
 import NetworkView from './components/NetworkView';
+import EventsView from './components/EventsView';
 import { useAuth } from './context/AuthContext';
 import { API_URL } from './config/api';
 import { getAuthToken } from './utils/authToken';
@@ -172,6 +173,26 @@ export default function App() {
       if (!res.ok) throw new Error('Failed to fetch events');
       setEvents(await res.json());
     } catch (error) { console.error('Error fetching events:', error); }
+  };
+
+  const handleCreateEvent = async (event) => {
+    const res = await fetch(`${API_URL}/events`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAuthToken()}` }, body: JSON.stringify(event) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Unable to submit event');
+    setEvents((prev) => [...prev, data].sort((a, b) => new Date(a.startAt) - new Date(b.startAt)));
+  };
+
+  const handleUpdateEvent = async (eventId, updates) => {
+    const res = await fetch(`${API_URL}/events/${eventId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAuthToken()}` }, body: JSON.stringify(updates) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Unable to update event');
+    setEvents((prev) => prev.map((event) => event.id === eventId ? data : event));
+  };
+
+  const handleDeleteEvent = async (eventId) => {
+    const res = await fetch(`${API_URL}/events/${eventId}`, { method: 'DELETE', headers: { Authorization: `Bearer ${getAuthToken()}` } });
+    if (!res.ok) throw new Error('Unable to delete event');
+    setEvents((prev) => prev.filter((event) => event.id !== eventId));
   };
 
   const fetchNotificationStatuses = async () => {
@@ -1233,6 +1254,9 @@ export default function App() {
               onFollow={handleFollowUser}
               onStartDirectMessage={handleStartDirectMessage}
               onViewProfile={handleViewProfile}
+              events={events}
+              onUpdateEvent={handleUpdateEvent}
+              onDeleteEvent={handleDeleteEvent}
             />
           )}
 
@@ -1285,6 +1309,9 @@ export default function App() {
               onDeletePost={handleDeletePost}
               onAddNotice={handleAddNotice}
               onViewProfile={handleViewProfile}
+              events={events}
+              onUpdateEvent={handleUpdateEvent}
+              onDeleteEvent={handleDeleteEvent}
             />
           )}
 
@@ -1306,6 +1333,7 @@ export default function App() {
               onStartDirectMessage={handleStartDirectMessage}
             />
           )}
+          {activeTab === 'events' && <EventsView currentUser={currentUser} events={events.filter((event) => event.status === 'approved')} onCreateEvent={handleCreateEvent} />}
           </main>
 
           <div className="hidden md:block md:w-[25%] bg-slate-50 shrink-0">

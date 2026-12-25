@@ -28,11 +28,13 @@ export default function AdminDashboard({
   onDeletePost,
   onAddNotice,
   onViewProfile
+  , events = [], onUpdateEvent, onDeleteEvent
 }) {
   const [activeTable, setActiveTable] = useState('users');
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('All');
   const [departmentFilter, setDepartmentFilter] = useState('All');
+  const [eventStatusFilter, setEventStatusFilter] = useState('pending');
 
   // Broadcast composer state
   const [broadcastTitle, setBroadcastTitle] = useState('');
@@ -278,6 +280,7 @@ export default function AdminDashboard({
                 >
                   Users ({users.length})
                 </button>
+                <button type="button" onClick={() => setActiveTable('events')} className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${activeTable === 'events' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>Events ({events.length})</button>
                 <button
                   type="button"
                   onClick={() => setActiveTable('posts')}
@@ -327,11 +330,22 @@ export default function AdminDashboard({
                   ))}
                 </select>
               )}
+              {activeTable === 'events' && <select value={eventStatusFilter} onChange={(e) => setEventStatusFilter(e.target.value)} className="text-xs px-3 py-1.5 bg-slate-50 rounded-xl border border-transparent focus:outline-none"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All statuses</option></select>}
             </div>
           </div>
 
           <div className="overflow-x-auto">
-            {activeTable === 'users' ? (
+            {activeTable === 'events' ? (
+              <div className="divide-y divide-slate-100">
+                {events.filter((event) => eventStatusFilter === 'all' || event.status === eventStatusFilter).map((event) => (
+                  <div key={event.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0"><p className="font-bold text-slate-900">{event.title}</p><p className="mt-1 text-xs text-slate-500">{new Date(event.startAt).toLocaleString()} · {event.location || 'No location'}</p><p className="mt-1 text-xs text-slate-600 line-clamp-2">{event.description}</p><span className={`mt-2 inline-block rounded-full px-2 py-1 text-[10px] font-bold uppercase ${event.status === 'approved' ? 'bg-emerald-50 text-emerald-700' : event.status === 'rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700'}`}>{event.status}</span></div>
+                    <div className="flex shrink-0 flex-wrap gap-2"><button onClick={() => onUpdateEvent(event.id, { status: 'approved' })} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white">Approve</button><button onClick={() => onUpdateEvent(event.id, { status: 'rejected', rejectionReason: 'Not approved by administration.' })} className="rounded-lg bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white">Reject</button><button onClick={() => onDeleteEvent(event.id)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-[11px] font-bold text-slate-600">Delete</button></div>
+                  </div>
+                ))}
+                {events.filter((event) => eventStatusFilter === 'all' || event.status === eventStatusFilter).length === 0 && <p className="p-8 text-center text-xs text-slate-500">No {eventStatusFilter} events.</p>}
+              </div>
+            ) : activeTable === 'users' ? (
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-500">
