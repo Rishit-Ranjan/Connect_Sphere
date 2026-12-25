@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React from 'react';
-import { Bell, BookOpen, Shield, Hash, Calendar } from 'lucide-react';
+import { Bell, BookOpen, Shield, Calendar } from 'lucide-react';
 
 export default function Sidebar({
   currentUser,
@@ -29,13 +29,6 @@ export default function Sidebar({
       icon: BookOpen,
       badge: 0
     },
-    {
-      id: 'rooms',
-      label: 'Campus Rooms',
-      description: 'Join group rooms & direct conversations',
-      icon: Hash,
-      badge: 0
-    }
   ];
 
   // Admin exclusive dashboard
