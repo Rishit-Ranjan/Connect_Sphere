@@ -2,23 +2,27 @@ const cache = new Map();
 const TTL_MS = 3000;
 const MAX_ENTRIES = 500;
 
-export const invalidateCache= (path)=> {
-  for(const key of cache.keys()){
-    const cachedPath= key.split('|')[0].trim();
-
-    if(cachedPath=== path|| cachedPath.startsWith('${path}?')){
-      cache.delete(key);
-    }
-  }
-}
-
-export const responseCache = (req, res, next) => {
-  const CACHEABLE_ROUTES = new Set([
+const CACHEABLE_ROUTES = new Set([
   '/api/posts',
   '/api/notices',
   '/api/events',
   '/api/resources'
 ]);
+
+export const invalidateCache = (path) => {
+  for (const key of cache.keys()) {
+    const cachedPath = key.split('|')[0].trim();
+
+    if (
+      cachedPath === path ||
+      cachedPath.startsWith(`${path}?`)
+    ) {
+      cache.delete(key);
+    }
+  }
+};
+
+export const responseCache = (req, res, next) => {
 
 if (
   req.method !== 'GET' ||
