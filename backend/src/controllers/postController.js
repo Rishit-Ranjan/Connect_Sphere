@@ -2,6 +2,7 @@ import { open, unlink } from 'fs/promises';
 import { basename, join } from 'path';
 import Post from '../models/Post.js';
 import { POST_IMAGES_DIR } from '../config/uploads.js';
+import { invalidateCache } from '../middleware/responseCache.js';
 
 const removeUploadedImage = async (filePath) => {
   if (!filePath) return;
@@ -115,6 +116,8 @@ const createPost = async (req, res, next) => {
       imageName: req.file?.filename || ''
     });
 
+    invalidateCache('/api/posts');
+
     const populatedPost = await Post.findById(post._id)
       .populate('author', 'name handle email role department bio avatarUrl')
       .populate('comments.user', 'name handle avatarUrl');
@@ -166,6 +169,8 @@ const updatePost = async (req, res, next) => {
     post.text = text.trim();
     await post.save();
 
+    invalidateCache('/api/posts');
+
     res.json({
       id: post._id,
       text: post.text,
@@ -202,6 +207,7 @@ const toggleLikePost = async (req, res, next) => {
     }
 
     await post.save();
+    invalidateCache('/api/posts');
 
     // Return only what App.jsx needs to update local state
     res.json({
@@ -235,6 +241,7 @@ const addCommentToPost = async (req, res, next) => {
     });
 
     await post.save();
+    invalidateCache('/api/posts');
 
     // Re-fetch to populate the comment author's details (avatar, name, etc.)
     const updatedPost = await Post.findById(postId)
@@ -280,6 +287,7 @@ const updateComment = async (req, res, next) => {
 
     comment.text = text.trim();
     await post.save();
+    invalidateCache('/api/posts');
 
     res.json({
       id: comment._id,
@@ -317,6 +325,7 @@ const deleteComment = async (req, res, next) => {
 
     comment.deleteOne();
     await post.save();
+    invalidateCache('/api/posts');
 
     res.json({ message: 'Comment deleted successfully.', postId, commentId });
   } catch (error) {
@@ -344,6 +353,8 @@ const deletePost = async (req, res, next) => {
     }
 
     await Post.findByIdAndDelete(postId);
+    invalidateCache('/api/posts');
+    
     if (post.imageName) {
       await removeUploadedImage(join(POST_IMAGES_DIR, basename(post.imageName)));
     }
