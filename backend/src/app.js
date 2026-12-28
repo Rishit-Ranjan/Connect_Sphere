@@ -14,7 +14,7 @@ import roomRoutes from './routes/roomRoutes.js';
 import errorMiddleware from './middlewares/errorMiddleware.js';
 import directMessageRoutes from './routes/directMessageRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
-import { responseCache } from './middleware/responseCache.js';
+import { responseCache } from './middlewares/responseCache.js';
 import { AVATARS_DIR } from './config/uploads.js';
 
 config();

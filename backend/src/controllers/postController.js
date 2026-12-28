@@ -2,7 +2,7 @@ import { open, unlink } from 'fs/promises';
 import { basename, join } from 'path';
 import Post from '../models/Post.js';
 import { POST_IMAGES_DIR } from '../config/uploads.js';
-import { invalidateCache } from '../middleware/responseCache.js';
+import { invalidateCache } from '../middlewares/responseCache.js';
 
 const removeUploadedImage = async (filePath) => {
   if (!filePath) return;
