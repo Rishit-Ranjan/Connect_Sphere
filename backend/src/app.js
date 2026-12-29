@@ -14,6 +14,7 @@ import roomRoutes from './routes/roomRoutes.js';
 import errorMiddleware from './middlewares/errorMiddleware.js';
 import directMessageRoutes from './routes/directMessageRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
+import chatRoutes from './routes/chatRoutes.js';
 import { responseCache } from './middlewares/responseCache.js';
 import { AVATARS_DIR } from './config/uploads.js';
 
@@ -45,6 +46,7 @@ app.use('/api/resources', resourceRoutes);
 app.use('/api/rooms', roomRoutes);
 app.use('/api/direct-messages', directMessageRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/chat', chatRoutes);
 
 app.use(errorMiddleware);
 
