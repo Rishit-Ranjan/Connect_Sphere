@@ -3,6 +3,7 @@ import { Bot, X, Send } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { API_URL } from '../config/api';
 import { getAuthToken } from '../utils/authToken';
+import { askBrowserLLM } from '../utils/browserLLM';
 import './Chatbot.css';
 
 const STOP_WORDS = new Set([
@@ -187,6 +188,7 @@ const Chatbot = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const [isThinking, setIsThinking] = useState(false);
+  const [loadingProgress, setLoadingProgress] = useState(null);
   const [awaitingTicket, setAwaitingTicket] = useState(false);
   const [fallbackCount, setFallbackCount] = useState(0);
   const [messages, setMessages] = useState([
@@ -299,14 +301,26 @@ const Chatbot = () => {
       return;
     }
 
-    // Open-ended or low-confidence query → try local LLM via backend first.
+    // Open-ended or low-confidence query → try in-browser AI (Transformers.js) first,
+    // then backend local LLM if configured.
     setIsThinking(true);
-    const llmReply = await askLocalLLM(trimmed, messages);
+    setLoadingProgress(null);
+    let aiReply = await askBrowserLLM({
+      message: trimmed,
+      history: messages,
+      userName,
+      onProgress: (percent) => setLoadingProgress(percent)
+    });
+    setLoadingProgress(null);
+
+    if (!aiReply) {
+      aiReply = await askLocalLLM(trimmed, messages);
+    }
     setIsThinking(false);
 
-    if (llmReply) {
+    if (aiReply) {
       setFallbackCount(0);
-      appendBotMessage(llmReply, ['Report an Issue']);
+      appendBotMessage(aiReply, ['Report an Issue']);
       return;
     }
 
@@ -402,7 +416,9 @@ const Chatbot = () => {
               <span className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
                 <Bot size={12} />
               </span>
-              <p className="text-slate-400 italic">Thinking...</p>
+              <p className="text-slate-400 italic">
+                {loadingProgress !== null ? `Loading in-browser AI… ${loadingProgress}%` : 'Thinking...'}
+              </p>
             </div>
           )}
         </div>
