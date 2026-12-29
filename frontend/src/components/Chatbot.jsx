@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Bot, X, Send } from 'lucide-react';
+import { Bot, X, Send, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { API_URL } from '../config/api';
 import { getAuthToken } from '../utils/authToken';
@@ -348,6 +348,20 @@ const Chatbot = () => {
 
   const toggleChat = () => setIsOpen((prev) => !prev);
 
+  const handleClearChat = () => {
+    setAwaitingTicket(false);
+    setFallbackCount(0);
+    setInputValue('');
+    setMessages([
+      {
+        id: Date.now(),
+        text: `Hello${userName ? ` ${userName}` : ''}! I'm CORA. How can I help you today?`,
+        sender: 'bot',
+        quickReplies: DEFAULT_QUICK_REPLIES
+      }
+    ]);
+  };
+
   const handleSendMessage = (e) => {
     e.preventDefault();
     if (isThinking || inputValue.trim() === '') return;
@@ -370,13 +384,27 @@ const Chatbot = () => {
               Resource Assistant &bull; Online
             </span>
           </span>
-          <button
-            onClick={toggleChat}
-            className="ml-auto p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all cursor-pointer"
-            title="Close chat"
-          >
-            <X size={15} />
-          </button>
+          <div className="ml-auto flex items-center gap-1">
+            <button
+              type="button"
+              onClick={handleClearChat}
+              disabled={isThinking}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all cursor-pointer disabled:opacity-40"
+              title="Clear chat"
+              aria-label="Clear chat"
+            >
+              <Trash2 size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={toggleChat}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all cursor-pointer"
+              title="Close chat"
+              aria-label="Close chat"
+            >
+              <X size={15} />
+            </button>
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 bg-slate-50" ref={chatBodyRef}>
