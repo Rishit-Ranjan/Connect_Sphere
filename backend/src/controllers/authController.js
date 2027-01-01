@@ -6,6 +6,35 @@ import emailService from '../services/emailService.js';
 import { createEmailVerificationToken, getEmailVerificationUrl, hashEmailVerificationToken } from '../utils/emailVerification.js';
 
 const VERIFICATION_RESEND_DELAY_MS = 60 * 1000;
+const AUTH_COOKIE_NAME = 'connectsphere_auth';
+
+const setAuthCookie = (res, token, rememberMe) => {
+  const isProduction = process.env.NODE_ENV === 'production';
+  const sameSite = process.env.COOKIE_SAMESITE || (isProduction ? 'none' : 'lax');
+  const secure = process.env.COOKIE_SECURE
+    ? process.env.COOKIE_SECURE === 'true'
+    : isProduction;
+
+  res.cookie(AUTH_COOKIE_NAME, token, {
+    httpOnly: true,
+    secure,
+    sameSite,
+    path: '/',
+    ...(rememberMe ? { maxAge: 7 * 24 * 60 * 60 * 1000 } : {})
+  });
+};
+
+const clearAuthCookie = (res) => {
+  const isProduction = process.env.NODE_ENV === 'production';
+  res.clearCookie(AUTH_COOKIE_NAME, {
+    httpOnly: true,
+    secure: process.env.COOKIE_SECURE
+      ? process.env.COOKIE_SECURE === 'true'
+      : isProduction,
+    sameSite: process.env.COOKIE_SAMESITE || (isProduction ? 'none' : 'lax'),
+    path: '/'
+  });
+};
 
 const sendVerification = async (user, verification) => {
   user.emailVerificationTokenHash = verification.tokenHash;
@@ -177,7 +206,7 @@ const resendVerification = async (req, res, next) => {
 
 const loginUser = async (req, res, next) => {
   try {
-    const { query, password, identifierType } = req.body;
+    const { query, password, identifierType, rememberMe = true } = req.body;
 
     if (!query || !password) {
       return res.status(400).json({ message: 'Login ID and password are required.' });
@@ -220,10 +249,11 @@ const loginUser = async (req, res, next) => {
     }
 
     const token = generateToken(user._id);
+    setAuthCookie(res, token, rememberMe === true);
 
     res.json({
       message: 'Login successful',
-      token,
+      ...(process.env.NODE_ENV === 'production' ? {} : { token }),
       user: {
         id: user._id,
         name: user.name,
@@ -240,4 +270,9 @@ const loginUser = async (req, res, next) => {
   }
 };
 
-export default { registerUser, verifyEmail, resendVerification, loginUser };
+const logoutUser = async (req, res) => {
+  clearAuthCookie(res);
+  res.json({ message: 'Logout successful' });
+};
+
+export default { registerUser, verifyEmail, resendVerification, loginUser, logoutUser };

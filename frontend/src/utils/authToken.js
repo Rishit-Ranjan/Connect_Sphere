@@ -1,12 +1,9 @@
-export const getAuthToken = () =>
-  localStorage.getItem('token') || sessionStorage.getItem('token');
+export const getAuthToken = () => null;
 
-export const storeAuthToken = (token, rememberMe) => {
-  const storage = rememberMe ? localStorage : sessionStorage;
-  const otherStorage = rememberMe ? sessionStorage : localStorage;
-
-  storage.setItem('token', token);
-  otherStorage.removeItem('token');
+export const storeAuthToken = (_token, _rememberMe) => {
+  // Authentication is held in an HTTP-only cookie. This migration intentionally
+  // does not recreate browser-storage credentials.
+  clearAuthToken();
 };
 
 export const clearAuthToken = () => {

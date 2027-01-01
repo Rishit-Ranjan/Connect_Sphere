@@ -57,7 +57,8 @@ const student = {
   role: 'student',
   department: 'Science',
   bio: '',
-  avatarUrl: ''
+  avatarUrl: '',
+  connections: ['recipient-id']
 };
 
 function tokenFor(userId) {

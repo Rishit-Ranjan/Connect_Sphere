@@ -73,6 +73,9 @@ Set the following values in `backend/.env`:
 | `MONGO_URI` | MongoDB connection string |
 | `JWT_SECRET` | Secret used to sign authentication tokens |
 | `CLIENT_URL` | Frontend origin allowed by the backend CORS policy; locally, `http://localhost:5173` |
+| `NODE_ENV` | Set to `production` in deployed environments |
+| `COOKIE_SECURE` | Set to `true` when the API is served over HTTPS |
+| `COOKIE_SAMESITE` | Use `lax` for same-site deployments or `none` with HTTPS for cross-site frontend/API deployments |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | SMTP server connection settings |
 | `SMTP_USER`, `SMTP_PASSWORD` | SMTP credentials |
 | `MAIL_FROM` | Sender address used for verification email |

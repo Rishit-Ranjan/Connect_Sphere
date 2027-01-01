@@ -3,6 +3,9 @@ import cors from 'cors';
 import { config } from 'dotenv';
 import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
+import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
+import mongoose from 'mongoose';
 
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
@@ -22,14 +25,18 @@ config();
 
 const app = express();
 
+app.disable('x-powered-by');
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' }
+}));
 app.use(cors({
   origin: process.env.CLIENT_URL,
   credentials: true,
   exposedHeaders: ['X-Download-Count']
 }));
-app.use(json());
+app.use(json({ limit: '1mb' }));
 app.use(cookieParser());
-app.use(morgan('dev'));
+app.use(process.env.NODE_ENV === 'production' ? morgan('combined') : morgan('dev'));
 app.use(responseCache);
 app.use('/api/users/avatars', express.static(AVATARS_DIR, { immutable: true, maxAge: '1y' }));
 
@@ -37,7 +44,29 @@ app.get('/', (req, res) => {
   res.json({ message: 'ConnectSphere API is running' });
 });
 
-app.use('/api/auth', authRoutes);
+app.get('/health', (req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ status: 'unavailable' });
+  }
+  res.json({ status: 'ok' });
+});
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: process.env.NODE_ENV === 'production' ? 300 : 3000,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false
+});
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: process.env.NODE_ENV === 'production' ? 20 : 500,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { message: 'Too many authentication attempts. Please try again later.' }
+});
+
+app.use('/api', apiLimiter);
+app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/posts', postRoutes);
 app.use('/api/notices', noticeRoutes);

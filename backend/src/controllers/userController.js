@@ -242,7 +242,7 @@ const deleteUser = async (req, res, next) => {
 const deleteMyAccount = async (req, res, next) => {
   let session;
   try {
-    const { password } = req.body;
+    const password = req.body?.password;
     if (typeof password !== 'string' || !password) {
       return res.status(400).json({ message: 'Enter your password to confirm account deletion.' });
     }

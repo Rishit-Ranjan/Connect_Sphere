@@ -5,12 +5,14 @@ import User from '../models/User.js';
 const protect = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
+    const bearerToken = authHeader?.startsWith('Bearer ')
+      ? authHeader.split(' ')[1]
+      : null;
+    const token = req.cookies?.connectsphere_auth || bearerToken;
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    if (!token) {
       return res.status(401).json({ message: 'Not authorized, no token.' });
     }
-
-    const token = authHeader.split(' ')[1];
     const decoded = verify(token, process.env.JWT_SECRET);
 
     const user = await User.findById(decoded.id).select('-password');
