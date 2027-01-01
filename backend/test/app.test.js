@@ -34,7 +34,7 @@ const [
   import('../src/models/Resource.js'),
   import('../src/models/DirectMessage.js'),
   import('../src/models/Notice.js'),
-  import('../src/models/Room.js'),
+  import('../src/models/room.js'),
   import('../src/models/RoomMessage.js'),
   import('../src/services/emailService.js')
 ]);

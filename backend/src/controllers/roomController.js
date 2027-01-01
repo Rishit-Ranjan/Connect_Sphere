@@ -1,6 +1,6 @@
 // controllers/roomController.js
 import pkg from 'bcryptjs';
-import Room from '../models/Room.js';
+import Room from '../models/room.js';
 import RoomMessage from '../models/RoomMessage.js';
 import { join } from 'path';
 import { MESSAGE_MEDIA_DIR } from '../config/uploads.js';

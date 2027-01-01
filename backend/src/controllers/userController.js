@@ -8,7 +8,7 @@ import Resource from '../models/Resource.js';
 import DirectMessage from '../models/DirectMessage.js';
 import NotificationStatus from '../models/NotificationStatus.js';
 import Notice from '../models/Notice.js';
-import Room from '../models/Room.js';
+import Room from '../models/room.js';
 import RoomMessage from '../models/RoomMessage.js';
 import { AVATARS_DIR, MESSAGE_MEDIA_DIR, POST_IMAGES_DIR, UPLOADS_DIR } from '../config/uploads.js';
 

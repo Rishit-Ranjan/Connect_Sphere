@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { connect } from 'mongoose';
-import Room from './src/models/Room.js';
+import Room from './src/models/room.js';
 import RoomMessage from './src/models/RoomMessage.js';
 import User from './src/models/User.js';
 
